@@ -1,0 +1,28 @@
+# --- Core ---
+Flask>=3.0
+Flask-SQLAlchemy>=3.1
+Flask-Login>=0.6
+python-dotenv>=1.0
+
+# --- Production server (Render / Railway / any Gunicorn host) ---
+gunicorn>=21.2
+
+# --- Document processing ---
+reportlab>=4.0        # PDF reports + fixed-resume PDF export
+pypdf>=4.0            # PDF text extraction
+python-docx>=1.1      # DOCX extraction / inspection / fixed-resume export
+
+# --- Video module (stretch) ---
+# Server deployments use the headless build: smaller bundle, no GUI system
+# libraries required (they don't exist on server images). For LOCAL desktop
+# development you may use `opencv-python` instead — never install both.
+# Pinned <5: OpenCV 5.0 removed the classic CascadeClassifier API used for
+# face-stability signals (the detector degrades gracefully without it).
+opencv-python-headless>=4.8,<5
+
+# --- Optional integrations (app runs fine without them) ---
+# anthropic>=0.39      # Claude career counselor  (set ANTHROPIC_API_KEY)
+# celery>=5.3          # async video jobs (falls back to threads if absent)
+# redis>=5.0           # celery broker
+# requests>=2.31       # Adzuna live jobs (set ADZUNA_APP_ID / ADZUNA_APP_KEY)
+# PyMySQL>=1.1         # MySQL driver (SQLite is the zero-config default)

@@ -1,0 +1,27 @@
+Aarav Sharma
+Email: aarav.sharma.demo@gmail.com  Phone: +91 98765 43210
+linkedin.com/in/aaravsharma
+
+SUMMARY
+In today's fast-paced world, I am a results-driven and passionate about leveraging cutting-edge technology to drive success. It is important to note that I am a team player and hard worker eager to contribute to a dynamic and results-oriented organization. Furthermore, I leverage best practices to foster growth and hit the ground running in a fast-paced environment.
+
+EXPERIENCE
+Software Intern — PixelForge Labs, Mohali
+Jun 2024 - Aug 2024
+Responsible for building REST apis with flask and mysql
+Worked on improving dashboard performance which improved load time by 35%
+helped with testing using pytest and git workflows
+Duties included fixing bugs and writing documentation for the internal tools
+
+PROJECTS
+Deepfake Detection System — python, opencv, pytorch
+Developed a video forensics tool that analyzes frames and flags likely AI-generated segments with 82% accuracy on a test set
+Built a web interface with react and flask serving 1200+ requests per day
+Recieved best project award in the annual tech fest
+
+EDUCATION
+B.Tech, Computer Science — Punjab Technical University
+2021 - 2025 | CGPA 8.4
+
+SKILLS
+python, java, javascript, react, flask, sql, mysql, git, docker, machine learning, pandas, numpy, opencv, data structures, algorithms, html, css

@@ -1,0 +1,146 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="hero">
+  <div class="container hero-grid">
+    <div>
+      <span class="eyebrow" data-i18n="hero.eyebrow">AI-Powered Truth Engine</span>
+      <h1 data-i18n="hero.title">See through <span class="text-grad">AI-generated</span> content.<br>Amplify your <span class="text-grad">career</span>.</h1>
+      <p class="lead" data-i18n="hero.lead">TruthLens AI analyzes videos and resumes for synthetic fingerprints — then scores, repairs, and routes your career with honest, explainable probability. Never a black-box verdict.</p>
+      <div class="hero-cta">
+        <a class="btn btn-primary" href="{{ url_for('main.resume_studio') }}" data-i18n="hero.cta1">🚀 Launch Resume Studio</a>
+        <a class="btn btn-ghost" href="{{ url_for('main.video_lab') }}" data-i18n="hero.cta2">🎬 Try the Media Lab</a>
+      </div>
+      <div class="hero-stats">
+        <div class="hstat"><b data-count="{{ stats.users }}">0</b><span>USERS ONBOARD</span></div>
+        <div class="hstat"><b data-count="{{ stats.analyses }}">0</b><span>ANALYSES RUN</span></div>
+        <div class="hstat"><b data-count="{{ stats.jobs }}">0</b><span>LIVE JOB MATCHES</span></div>
+        <div class="hstat"><b data-count="6" data-suffix=" signals">0</b><span>EXPLAINABLE SIGNALS</span></div>
+      </div>
+    </div>
+    <div class="hero-visual">
+      <div class="lens-wrap">
+        <div class="lens-ring"></div><div class="lens-ring r2"></div><div class="lens-ring r3"></div>
+        <div class="lens-scan"></div>
+        <div class="lens-core">
+          <svg width="72" height="72" viewBox="0 0 48 48" fill="none">
+            <circle cx="24" cy="24" r="20" stroke="url(#hlg)" stroke-width="1.6" opacity=".7"/>
+            <circle cx="24" cy="24" r="8.5" fill="url(#hlg)"/>
+            <path d="M24 4v7M24 37v7M4 24h7M37 24h7" stroke="url(#hlg)" stroke-width="2" stroke-linecap="round"/>
+            <defs><linearGradient id="hlg" x1="0" y1="0" x2="48" y2="48">
+              <stop stop-color="#22e0ff"/><stop offset=".5" stop-color="#9d7bff"/><stop offset="1" stop-color="#ff6ec7"/>
+            </linearGradient></defs>
+          </svg>
+        </div>
+        <div class="float-chip fc1"><span class="dot" style="background:#7bf1a8"></span>Resume Score · 92/100</div>
+        <div class="float-chip fc2"><span class="dot" style="background:#ff6b81"></span>Deepfake signal · high</div>
+        <div class="float-chip fc3"><span class="dot" style="background:#22e0ff"></span>Top match · Data Science</div>
+        <div class="float-chip fc4"><span class="dot" style="background:#ffc86b"></span>24 new matching jobs</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<!-- ==================== FEATURE HUB: one button per feature ==================== -->
+<section class="section" id="featuresHub" style="padding-top:44px">
+  <div class="container">
+    <span class="eyebrow reveal" data-i18n="hub.eyebrow">Every feature, one button</span>
+    <h2 class="section-title reveal" data-i18n="hub.title">Pick a tool. <span class="text-grad">Press it.</span> Done.</h2>
+    <p class="section-sub reveal" data-i18n="hub.sub">No hunting through panels — all 12 engines have their own button. Some need your resume loaded first; the studio tells you when.</p>
+    <div class="hub-grid">
+      <a class="hub-card" href="{{ url_for('main.resume_studio') }}#check"><span class="hub-icon">📊</span><b>Quality Check</b><small>Resume score /100 + one fix per issue</small><i>→</i></a>
+      <a class="hub-card" href="{{ url_for('main.resume_studio') }}#ai"><span class="hub-icon">🤖</span><b>AI Detector</b><small>How AI-written your text looks, with reasons</small><i>→</i></a>
+      <a class="hub-card" href="{{ url_for('main.resume_studio') }}#fix"><span class="hub-icon">✨</span><b>Auto-Regenerate</b><small>Repairs the whole resume, DOCX + PDF</small><i>→</i></a>
+      <a class="hub-card" href="{{ url_for('main.resume_studio') }}#career"><span class="hub-icon">🧭</span><b>Careers & Jobs</b><small>12-field fit radar + matched listings</small><i>→</i></a>
+      <a class="hub-card" href="{{ url_for('main.resume_studio') }}#report"><span class="hub-icon">📑</span><b>PDF Report</b><small>Full analysis as one download</small><i>→</i></a>
+      <a class="hub-card" href="{{ url_for('main.resume_studio') }}#jd"><span class="hub-icon">🎯</span><b>JD Match</b><small>ATS score vs a job post + tailoring plan</small><i>→</i></a>
+      <a class="hub-card" href="{{ url_for('main.resume_studio') }}#heat"><span class="hub-icon">🔥</span><b>Sentence Heatmap</b><small>Per-sentence AI look + humanizer</small><i>→</i></a>
+      <a class="hub-card" href="{{ url_for('main.resume_studio') }}#cl"><span class="hub-icon">✉️</span><b>Cover Letter</b><small>Tailored & honest, never invents facts</small><i>→</i></a>
+      <a class="hub-card" href="{{ url_for('main.resume_studio') }}#ats"><span class="hub-icon">📄</span><b>ATS Templates</b><small>4 machine-safe layouts, self-verified</small><i>→</i></a>
+      <a class="hub-card" href="{{ url_for('main.video_lab') }}"><span class="hub-icon">🎬</span><b>Media Lab</b><small>Deepfake/AI signals in videos & photos</small><i>→</i></a>
+      <a class="hub-card" href="{{ url_for('main.interview_prep') }}"><span class="hub-icon">🎤</span><b>Interview Prep</b><small>Answers by voice, scored on STAR + fillers</small><i>→</i></a>
+      <a class="hub-card" href="#" onclick="document.getElementById('chat-fab').click();return false"><span class="hub-icon">💬</span><b>Lens Copilot</b><small>Chat or talk — voice messenger inside</small><i>→</i></a>
+    </div>
+  </div>
+</section>
+
+<section class="section" style="padding-top:20px">
+  <div class="container">
+    <span class="eyebrow reveal">The Platform</span>
+    <h2 class="section-title reveal">Twelve intelligence tools,<br>one <span class="text-grad">lens</span>.</h2>
+    <p class="section-sub reveal">Every module returns probability scores with visible reasoning — what was flagged, where, and why. Upload once, run everything.</p>
+    <div class="feature-grid">
+      <div class="card hoverable feature-card reveal">
+        <div class="icon">🎬</div>
+        <h3>AI Media Detector — video &amp; photo</h3>
+        <p>Frame-level OpenCV analysis: face flicker, sharpness uniformity & temporal jumps. Async processing, per-second signal timeline.</p>
+        <span class="tag">Stretch Module · OpenCV</span>
+      </div>
+      <div class="card hoverable feature-card reveal">
+        <div class="icon">🤖</div>
+        <h3>AI Resume Detector</h3>
+        <p>Burstiness, lexical variety and LLM-phrase analysis estimates how AI-written your resume looks — flagging exact sentences with reasons.</p>
+        <span class="tag">Perplexity-Inspired</span>
+      </div>
+      <div class="card hoverable feature-card reveal">
+        <div class="icon">📊</div>
+        <h3>Resume Quality Checker</h3>
+        <p>Scores your resume /100 across contact, structure, language, impact and ATS compatibility — with a fix for every issue found.</p>
+        <span class="tag">ATS-Aware</span>
+      </div>
+      <div class="card hoverable feature-card reveal">
+        <div class="icon">🛠️</div>
+        <h3>Resume Fixer</h3>
+        <p>Auto-corrects spelling, weak bullets and punctuation; rewrites “Responsible for…” into action-verb wins. Downloads as DOCX & PDF.</p>
+        <span class="tag">One-Click Repair</span>
+      </div>
+      <div class="card hoverable feature-card reveal">
+        <div class="icon">🧭</div>
+        <h3>Career & Job Recommender</h3>
+        <p>Extracts your skills, ranks 12 career fields by fit on a radar chart, and pulls ranked live job listings matched to your profile.</p>
+        <span class="tag">Live Listings</span>
+      </div>
+      <div class="card hoverable feature-card reveal">
+        <div class="icon">💬</div>
+        <h3>Lens — Voice Copilot</h3>
+        <p>A career counselor that talks. Ask anything by voice or text; powered by Claude when configured, always-on local brain otherwise.</p>
+        <span class="tag">Voice Messenger</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section" style="padding-top:0">
+  <div class="container">
+    <span class="eyebrow reveal">How it works</span>
+    <h2 class="section-title reveal">Three steps to clarity.</h2>
+    <div class="steps">
+      <div class="card hoverable step reveal">
+        <h3>Upload</h3>
+        <p>Drop your resume (PDF/DOCX/TXT), a video, or a photo. Text and frames are extracted server-side — nothing is shared with third parties.</p>
+      </div>
+      <div class="card hoverable step reveal">
+        <h3>Analyze</h3>
+        <p>Six explainable signals score authenticity; five categories score quality. Run AI Scan, Quality Check, Fixer and Careers from one upload.</p>
+      </div>
+      <div class="card hoverable step reveal">
+        <h3>Improve & Track</h3>
+        <p>Download the fixed resume + a full PDF report, watch your score history climb on the dashboard, and apply to matched jobs.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section" style="padding-top:0">
+  <div class="container">
+    <div class="honesty reveal">
+      <div class="big">⚖️</div>
+      <p><b>Honest by design.</b> No AI detector — video or text — is ever fully accurate. TruthLens AI reports <i>probabilities with evidence</i>, not verdicts: you always see which signals fired and how strongly, so you can judge for yourself. That's more honest for users, and more defensible in academic review.</p>
+    </div>
+    <div style="text-align:center" class="mt-4 reveal">
+      <a class="btn btn-primary" href="{{ url_for('auth.register') }}">Create free account →</a>
+      <a class="btn btn-ghost" style="margin-left:10px" href="{{ url_for('main.resume_studio') }}">Try without signup</a>
+    </div>
+  </div>
+</section>
+{% endblock %}

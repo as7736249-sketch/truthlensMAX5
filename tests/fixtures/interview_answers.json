@@ -1,0 +1,5 @@
+{
+  "strong": "When I was working on my final year project, I was responsible for delivering the backend alone. I had to build a REST API with Flask under a 3 week deadline. First I designed the schema, then I implemented caching and wrote tests. I built and delivered it on time, and as a result query time improved by 40 percent and the project won best in department.",
+  "weak": "um i think maybe i, like, did some stuff with code? you know, basically trying things, not sure, it was ok i guess",
+  "tech": "Overfitting is when a model learns noise. In my churn project with sklearn, I used cross validation and saw train accuracy 98 percent but test 71 percent, so I added regularization and early stopping, and as a result test accuracy rose to 84 percent."
+}

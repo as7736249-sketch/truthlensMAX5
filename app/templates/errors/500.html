@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block title %}500 — TruthLens AI{% endblock %}
+{% block content %}
+<div class="error-page container">
+  <div>
+    <h1>500</h1>
+    <p class="text-muted">Something cracked inside the lens. Try again in a moment.</p>
+    <a class="btn btn-primary mt-3" href="{{ url_for('main.landing') }}">Back to home</a>
+  </div>
+</div>
+{% endblock %}

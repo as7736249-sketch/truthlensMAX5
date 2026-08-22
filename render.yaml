@@ -1,0 +1,31 @@
+# Render.com blueprint — deploys the FULL Flask app (login, DB, uploads,
+# PDF reports) exactly as it runs locally. Dashboard → New → Blueprint →
+# point at this repo and Render reads this file. No manual settings needed.
+#
+# Note on the free plan: the filesystem is ephemeral (wiped on restart /
+# redeploy / spin-up). The app handles this by design — it recreates the
+# schema and re-seeds admin/demo users + 27 job postings automatically at
+# every cold start (see _ensure_seeded in app/__init__.py).
+# For permanent user history either attach a persistent disk (paid) or set
+# DATABASE_URL to a hosted Postgres (e.g. Neon/Supabase free tier):
+#   - key: DATABASE_URL
+#     sync: false   (paste your postgres URL in the Render dashboard)
+services:
+  - type: web
+    name: truthlens-ai
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: gunicorn wsgi:app --bind 0.0.0.0:$PORT --workers 2 --timeout 120
+    envVars:
+      - key: SECRET_KEY
+        generateValue: true
+      - key: PYTHON_VERSION
+        value: 3.11.9
+      # Optional integrations — set real values in the dashboard if you want them:
+      # - key: ANTHROPIC_API_KEY
+      #   sync: false
+      # - key: ADZUNA_APP_ID
+      #   sync: false
+      # - key: ADZUNA_APP_KEY
+      #   sync: false

@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+{% block title %}Admin — TruthLens AI{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div class="container">
+    <span class="eyebrow">Admin Console</span>
+    <h1>Command <span class="text-grad">center</span> 🛡️</h1>
+    <p>Usage stats, job postings, and user oversight.</p>
+  </div>
+</div>
+
+<section class="container" style="padding-bottom:80px">
+  <div class="dash-grid">
+    <div class="card stat-card"><div class="label">Registered Users</div><div class="value" data-count="{{ stats.users }}">0</div></div>
+    <div class="card stat-card"><div class="label">Analyses Run</div><div class="value" data-count="{{ stats.analyses }}">0</div><div class="sub">{{ stats.by_kind }}</div></div>
+    <div class="card stat-card"><div class="label">Active Jobs</div><div class="value" data-count="{{ stats.jobs }}">0</div></div>
+    <div class="card stat-card"><div class="label">Chat Messages</div><div class="value" data-count="{{ stats.chats }}">0</div></div>
+  </div>
+
+  <div class="split-2">
+    <div class="card panel">
+      <h2>💼 Job postings ({{ jobs|length }})</h2>
+      {% if jobs %}
+      <table class="table">
+        <thead><tr><th>Title</th><th>Field</th><th>Location</th><th>Status</th><th></th></tr></thead>
+        <tbody>
+          {% for j in jobs %}
+          <tr>
+            <td><b>{{ j.title }}</b><br><span class="text-muted" style="font-size:12.5px">{{ j.company }} · {{ j.salary or '—' }}</span></td>
+            <td>{{ j.field }}</td>
+            <td>{{ j.location }}</td>
+            <td><span class="badge {{ 'quality' if j.active else 'video' }}">{{ 'active' if j.active else 'hidden' }}</span></td>
+            <td style="white-space:nowrap">
+              <form method="post" action="{{ url_for('admin.toggle_job', job_id=j.id) }}" style="display:inline"><button class="btn btn-ghost btn-sm">{{ 'Hide' if j.active else 'Show' }}</button></form>
+              <form method="post" action="{{ url_for('admin.delete_job', job_id=j.id) }}" style="display:inline" onsubmit="return confirm('Delete this job?')"><button class="btn btn-ghost btn-sm" style="color:var(--red)">✕</button></form>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+      {% else %}<p class="text-muted">No jobs yet — add your first posting →</p>{% endif %}
+    </div>
+
+    <div style="display:grid;gap:18px;align-content:start">
+      <div class="card panel">
+        <h2>➕ Post a job</h2>
+        <form method="post" action="{{ url_for('admin.add_job') }}">
+          <div class="field"><label>Title *</label><input type="text" name="title" required placeholder="Junior Data Analyst"></div>
+          <div class="form-2col">
+            <div class="field"><label>Company *</label><input type="text" name="company" required placeholder="TechNova"></div>
+            <div class="field"><label>Location</label><input type="text" name="location" placeholder="Ludhiana / Remote"></div>
+          </div>
+          <div class="form-2col">
+            <div class="field"><label>Field *</label>
+              <select name="field" required>
+                {% for f in ["Software Engineering","Data Science & AI","Cloud & DevOps","Cybersecurity","Product Management","UI/UX Design","Digital Marketing","Finance & Accounting","Mechanical & Core Engineering","HR & Operations","Business & Data Analytics","Teaching & EdTech"] %}
+                <option>{{ f }}</option>{% endfor %}
+              </select></div>
+            <div class="field"><label>Salary</label><input type="text" name="salary" placeholder="₹4–7 LPA"></div>
+          </div>
+          <div class="field"><label>Skills (comma-separated)</label><input type="text" name="skills" placeholder="python, sql, power bi"></div>
+          <div class="field"><label>Apply URL</label><input type="url" name="url" placeholder="https://…"></div>
+          <div class="checkbox-row"><input type="checkbox" name="send_alerts" id="sa"><label for="sa" style="margin:0">Email alert to users (needs SMTP configured)</label></div>
+          <button class="btn btn-primary btn-sm" style="width:100%;justify-content:center">Publish job →</button>
+        </form>
+      </div>
+
+      <div class="card panel">
+        <h2>👥 Latest users</h2>
+        <table class="table">
+          {% for u in users %}
+          <tr><td>{{ u.name }} {% if u.is_admin %}<span class="badge admin">admin</span>{% endif %}<br><span class="text-muted" style="font-size:12.5px">{{ u.email }}</span></td>
+          <td class="text-muted" style="font-size:12.5px">{{ u.created_at|dt }}</td></tr>
+          {% endfor %}
+        </table>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

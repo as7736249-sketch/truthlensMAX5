@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}Register — TruthLens AI{% endblock %}
+{% block content %}
+<div class="page-head"></div>
+<div class="container" style="padding-bottom:80px">
+  <div class="card form-card reveal in">
+    <h1>Create your account 🚀</h1>
+    <p class="sub">Track scores over time, save analyses, get matched to jobs.</p>
+    <form method="post">
+      <div class="field">
+        <label>Full name</label>
+        <input type="text" name="name" required placeholder="Aarav Sharma" autofocus>
+      </div>
+      <div class="field">
+        <label>Email</label>
+        <input type="email" name="email" required placeholder="you@example.com">
+      </div>
+      <div class="form-2col">
+        <div class="field">
+          <label>Password</label>
+          <input type="password" name="password" required placeholder="8+ characters" minlength="8">
+        </div>
+        <div class="field">
+          <label>Confirm</label>
+          <input type="password" name="confirm" required placeholder="repeat it">
+        </div>
+      </div>
+      <button class="btn btn-primary" style="width:100%;justify-content:center">Create account →</button>
+    </form>
+    <p class="form-alt">Already registered? <a href="{{ url_for('auth.login') }}">Log in</a></p>
+  </div>
+</div>
+{% endblock %}

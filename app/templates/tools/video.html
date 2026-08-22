@@ -1,0 +1,169 @@
+{% extends "base.html" %}
+{% block title %}Video Lab — TruthLens AI{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div class="container">
+    <span class="eyebrow">Media Lab · Stretch Module</span>
+    <h1>AI media <span class="text-grad">signal scanner</span> 🎬</h1>
+    <p>Videos: frame-level OpenCV analysis over 24 sampled frames (face stability, texture uniformity, temporal jumps). Photos: single-image spatial signals (detail evenness, sensor-noise floor). Processed asynchronously — the UI never blocks.</p>
+  </div>
+</div>
+
+<section class="container" style="padding-bottom:80px;max-width:840px">
+  <div class="card panel">
+    <input type="file" id="fileInput" accept=".mp4,.mov,.avi,.mkv,.webm,.jpg,.jpeg,.png,.webp,.bmp" hidden>
+    <div class="dropzone" id="dz">
+      <div id="dzBody">
+        <div class="dz-icon">🎬</div>
+        <h3>Drop a video or photo here, or click to browse</h3>
+        <p>Video: MP4 · MOV · AVI · MKV · WEBM · Photo: JPG · PNG · WEBP · BMP — max 256 MB · deleted after analysis</p>
+      </div>
+    </div>
+
+    <div id="vidErr"></div>
+    <div class="progress-wrap" id="prog">
+      <div class="progress-label"><span id="progText">Queued…</span><span id="progPct">0%</span></div>
+      <div class="progress-track"><i id="progBar"></i></div>
+    </div>
+
+    <div class="result-panel" id="res">
+      <h2 style="font-size:20px;margin-bottom:18px">🎬 Analysis Result</h2>
+      <div class="result-head">
+        <div class="gauge-wrap">
+          <canvas id="vidGauge" data-height="150" height="150"></canvas>
+          <div class="gval"><b id="vidScore">–</b><small>AI Probability</small></div>
+        </div>
+        <div style="flex:1;min-width:260px">
+          <h3 id="vidBand" style="font-size:18px"></h3>
+          <p class="text-muted" id="vidStats" style="font-size:13px"></p>
+          <div class="cat-bars mt-2" id="vidSignals"></div>
+        </div>
+      </div>
+      <h3 class="mt-4 mb-2" style="font-size:16px" id="tlHead">Signal timeline <span class="text-muted" style="font-size:13px">(AI-ish score per sampled frame)</span></h3>
+      <canvas id="timeline" class="chart card" style="padding:14px" data-height="140" height="140"></canvas>
+      <div class="disclaimer" id="vidDisclaimer"></div>
+    </div>
+  </div>
+
+  <div class="honesty mt-4">
+    <div class="big">🧪</div>
+    <p><b>Stretch module, honest limits.</b> This scanner uses signal heuristics (not a trained deepfake model) and reports a probability with explanations. Cutting-edge generators can pass these checks; heavily compressed real video can trip them. One signal among many — never proof.</p>
+  </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script>
+const dz = document.getElementById("dz");
+const fi = document.getElementById("fileInput");
+const dzBody = document.getElementById("dzBody");
+const DZ_IDLE = dzBody.innerHTML;
+function dzState(state, name) {
+  dzBody.innerHTML =
+    state === "busy" ? '<div class="dz-icon">⏳</div><h3>Uploading…</h3><p>' + (name || "") + "</p>"
+    : state === "done" ? '<div class="dz-icon">✅</div><h3>' + (name || "Media uploaded") + '</h3><p>Click to upload another ↓</p>'
+    : DZ_IDLE;
+}
+dz.addEventListener("click", () => fi.click());
+["dragover","dragleave","drop"].forEach(ev => dz.addEventListener(ev, e => {
+  e.preventDefault(); dz.classList.toggle("drag", ev === "dragover");
+  if (ev === "drop" && e.dataTransfer.files.length) upload(e.dataTransfer.files[0]);
+}));
+fi.addEventListener("change", () => fi.files[0] && upload(fi.files[0]));
+
+const prog = document.getElementById("prog");
+const STAGE = p => p < .2 ? "Extracting frames…" : p < .6 ? "Scanning faces & texture…" : p < .95 ? "Fusing signals…" : "Finalizing…";
+
+const MAX_MB = 256;
+
+function showErr(title, detail) {
+  document.getElementById("vidErr").innerHTML =
+    `<div class="card" style="padding:16px 18px;margin-bottom:14px;background:rgba(255,107,129,.08);border-color:rgba(255,107,129,.4)">
+      <b style="font-size:15px">⚠️ ${title}</b>
+      <p style="font-size:13.5px;margin-top:6px">${detail}</p>
+      <p class="text-muted" style="font-size:12.5px;margin-top:8px">💡 Quick fixes: convert videos to <b>MP4 (H.264)</b> — iPhone/Android HEVC .mov files often
+      need converting · trim videos longer than a couple of minutes · photos work too — JPG/PNG/WEBP are scanned with the single-image engine.</p>
+    </div>`;
+}
+function clearErr() { document.getElementById("vidErr").innerHTML = ""; }
+
+const IMG_EXT = /\.(jpe?g|png|webp|bmp)$/i;
+const VID_EXT = /\.(mp4|mov|avi|mkv|webm)$/i;
+
+async function upload(file) {
+  document.getElementById("res").classList.remove("show");
+  clearErr();
+  if (!file || !file.size) { showErr("Empty file", "That file is 0 bytes — there's nothing to analyze. Re-export or re-download the video and try again."); return; }
+  if (file.size > MAX_MB * 1024 * 1024) {
+    showErr(`Too large (${(file.size / 1048576).toFixed(0)} MB)`, `This server accepts media up to ${MAX_MB} MB. Compress or trim it first, then try again.`);
+    return;
+  }
+  const isImg = IMG_EXT.test(file.name || "") || (file.type || "").startsWith("image/");
+  const isVid = VID_EXT.test(file.name || "") || (file.type || "").startsWith("video/");
+  if (!isImg && !isVid) {
+    showErr("That doesn't look like a video or photo",
+            `Got “${file.name}” (${file.type || "unknown type"}). Pick a video (.mp4/.webm/.mov…) or a photo (.jpg/.png/.webp).`);
+    return;
+  }
+  dzState("busy", file.name);
+  prog.classList.add("show");
+  setBar(2, "Uploading…");
+  const fd = new FormData();
+  fd.append("file", file); fd.append("kind", isImg ? "image" : "video");
+  const data = await TL.api("/api/upload", { method: "POST", body: fd });
+  if (!data.ok) { prog.classList.remove("show"); dzState("idle"); showErr("Upload failed", data.error || "The server couldn't accept that file."); return; }
+  dzState("done", file.name);
+  poll(data.task_id, 0);
+}
+
+async function poll(taskId, netFails) {
+  const d = await TL.api("/api/video/" + taskId);
+  if (!d.ok) {
+    if (netFails < 3) return setTimeout(() => poll(taskId, netFails + 1), 900);
+    prog.classList.remove("show");
+    showErr("Lost contact with the analysis task", d.error || "Network error while checking progress. Upload again.");
+    return;
+  }
+  if (d.status === "error") {
+    prog.classList.remove("show");
+    showErr("Couldn't analyze this video", d.error || "The analyzer rejected the file.");
+    return;
+  }
+  const pct = Math.round((d.progress || 0) * 100);
+  setBar(pct, STAGE(d.progress || 0));
+  if (d.status === "done") { prog.classList.remove("show"); clearErr(); render(d.result); return; }
+  setTimeout(() => poll(taskId, 0), 700);
+}
+
+function setBar(pct, label) {
+  document.getElementById("progBar").style.width = pct + "%";
+  document.getElementById("progPct").textContent = pct + "%";
+  document.getElementById("progText").textContent = label;
+}
+
+function render(r) {
+  prog.classList.remove("show");
+  document.getElementById("vidScore").textContent = r.ai_probability + "%";
+  TL.gauge(document.getElementById("vidGauge"), r.ai_probability, {});
+  const band = document.getElementById("vidBand");
+  band.textContent = r.band;
+  band.className = r.tone === "danger" ? "pill-danger" : r.tone === "warn" ? "pill-warn" : "pill-good";
+  document.getElementById("vidStats").textContent = r.media === "image"
+    ? `Confidence: ${r.confidence} · photo ${r.stats.width}×${r.stats.height}px · faces detected: ${r.stats.faces_detected_pct ? "yes" : "no"}`
+    : `Confidence: ${r.confidence} · ${r.stats.frames_sampled} frames sampled · ${r.stats.duration_s}s @ ${r.stats.fps}fps · faces in ${r.stats.faces_detected_pct}%`;
+  document.getElementById("vidSignals").innerHTML = r.signals.map(s =>
+    `<div class="cat-bar"><div class="row"><span>${s.name}</span><span>${s.score}</span></div>
+     <div class="bar ${s.score > 55 ? "danger" : ""}"><i data-w="${s.score}"></i></div>
+     <p class="text-muted" style="font-size:12px;margin-top:3px">${s.detail}</p></div>`).join("");
+  TL.animateBars(document.getElementById("vidSignals"));
+  const isImg = r.media === "image" || (r.timeline || []).length < 2;
+  document.getElementById("tlHead").style.display = isImg ? "none" : "";
+  document.getElementById("timeline").style.display = isImg ? "none" : "";
+  if (!isImg) TL.sparkline(document.getElementById("timeline"), r.timeline.map(p => p.score),
+               { color: r.ai_probability > 50 ? "#ff6ec7" : "#22e0ff" });
+  document.getElementById("vidDisclaimer").textContent = "⚠️ " + r.disclaimer;
+  document.getElementById("res").classList.add("show");
+  document.getElementById("res").scrollIntoView({ behavior: "smooth" });
+}
+</script>
+{% endblock %}

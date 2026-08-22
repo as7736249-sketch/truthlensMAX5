@@ -1,0 +1,642 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TruthLens AI — Interactive Demo (100% offline)</title>
+<meta name="description" content="TruthLens AI — detect AI-generated content, score & fix resumes, match skills to careers. This demo runs entirely in your browser.">
+<style>
+/*INLINE_CSS*/
+
+/* ---------------- demo-only extras ---------------- */
+.demo-banner { display:flex;gap:14px;align-items:center;justify-content:center;padding:11px 20px;background:linear-gradient(90deg,rgba(34,224,255,.12),rgba(157,123,255,.12));border-bottom:1px solid rgba(34,224,255,.25);font-size:13.5px;position:fixed;top:0;left:0;right:0;z-index:101;backdrop-filter:blur(14px); }
+.demo-banner b { color:var(--cyan); }
+.route { animation: panelIn .35s ease; }
+.modal-overlay { position:fixed;inset:0;z-index:500;background:rgba(2,5,14,.75);backdrop-filter:blur(8px);display:grid;place-items:center;padding:22px; }
+.modal-box { max-width:560px;width:100%;padding:34px; }
+.cmd-block { background:#060a18;border:1px solid var(--stroke);border-radius:12px;padding:16px 18px;font-family:var(--mono);font-size:13.5px;line-height:1.9;color:#a9f0ff;margin:14px 0;white-space:pre;overflow-x:auto; }
+.studio-grid { display:grid;grid-template-columns:1fr 1fr;gap:22px; }
+@media (max-width:860px){ .studio-grid{grid-template-columns:1fr;} }
+textarea#resumeText { min-height:300px;font-family:var(--mono);font-size:13px;line-height:1.7; }
+.nav-pad { height:106px; }
+
+/* badges (quality/heat/jd chips) */
+.badge { display:inline-flex; align-items:center; gap:4px; padding:3px 10px; border-radius:999px;
+  font-size:12px; font-weight:700; letter-spacing:.02em; border:1px solid rgba(34,224,255,.25);
+  background:rgba(34,224,255,.12); color:var(--cyan,#22e0ff); }
+.badge.quality { background:rgba(34,224,255,.12); color:var(--cyan,#22e0ff); }
+.badge.good { background:rgba(123,241,168,.14); color:#7bf1a8; border-color:rgba(123,241,168,.3); }
+.badge.warn { background:rgba(255,200,107,.15); color:#ffd166; border-color:rgba(255,200,107,.35); }
+.badge.risk { background:rgba(255,107,129,.13); color:#ff6b81; border-color:rgba(255,107,129,.4); }
+</style>
+</head>
+<body>
+
+<div class="demo-banner">
+  <span>⚡ <b>Interactive offline demo</b> — every engine runs in your browser, nothing is uploaded. Full Flask app →</span>
+  <button class="btn btn-primary btn-sm" id="btnFullApp" style="padding:6px 14px">python run.py</button>
+</div>
+<canvas id="bg-canvas"></canvas>
+<div class="orb orb-1"></div><div class="orb orb-2"></div><div class="orb orb-3"></div>
+<div class="grid-overlay"></div>
+
+<nav class="nav" style="top:44px">
+  <div class="container nav-inner">
+    <a class="brand" href="#home" data-nav="home">
+      <svg width="30" height="30" viewBox="0 0 48 48" fill="none">
+        <circle cx="24" cy="24" r="21" stroke="url(#lg)" stroke-width="2.5"/>
+        <circle cx="24" cy="24" r="9" fill="url(#lg)" opacity="0.9"/>
+        <path d="M24 3v8M24 37v8M3 24h8M37 24h8" stroke="url(#lg)" stroke-width="2.5" stroke-linecap="round"/>
+        <defs><linearGradient id="lg" x1="0" y1="0" x2="48" y2="48">
+          <stop stop-color="#22e0ff"/><stop offset=".5" stop-color="#9d7bff"/><stop offset="1" stop-color="#ff6ec7"/>
+        </linearGradient></defs>
+      </svg>
+      <span>Truth<em>Lens</em> AI</span>
+    </a>
+    <button class="hamburger" aria-label="menu">☰</button>
+    <ul class="nav-links">
+      <li><a href="#home" data-nav="home" data-i18n="nav.home">Home</a></li>
+      <li><a href="#studio" data-nav="studio" data-i18n="nav.studio">Resume Studio</a></li>
+      <li><a href="#interview" data-nav="interview" data-i18n="nav.interview">🎤 Interview</a></li>
+      <li><a href="#video" data-nav="video" data-i18n="nav.video">Video Lab</a></li>
+      <li><a href="#dashboard" data-nav="dashboard" data-i18n="nav.dashboard">Dashboard</a></li>
+      <li class="lang-wrap">
+        <select id="langSelect" aria-label="Interface language" title="Interface language — menus & buttons">
+          <option value="en">🌐 English</option>
+          <option value="hi">🌐 हिंदी</option>
+          <option value="pa">🌐 ਪੰਜਾਬੀ</option>
+        </select>
+      </li>
+    </ul>
+  </div>
+</nav>
+
+<main>
+<!-- ============================== HOME ============================== -->
+<section class="route" data-route="home" id="pg-home">
+  <div class="nav-pad"></div>
+  <div class="hero" style="padding-top:60px">
+    <div class="container hero-grid">
+      <div>
+        <span class="eyebrow" data-i18n="hero.eyebrow">AI-Powered Truth Engine</span>
+        <h1 data-i18n="hero.title">See through <span class="text-grad">AI-generated</span> content.<br>Amplify your <span class="text-grad">career</span>.</h1>
+        <p class="lead" data-i18n="hero.lead">TruthLens AI analyzes videos and resumes for synthetic fingerprints — then scores, repairs, and routes your career with honest, explainable probability. Never a black-box verdict.</p>
+        <div class="hero-cta">
+          <a class="btn btn-primary" href="#studio" data-i18n="hero.cta1">🚀 Launch Resume Studio</a>
+          <a class="btn btn-ghost" href="#video" data-i18n="hero.cta2">🎬 Try the Video Lab</a>
+        </div>
+        <div class="hero-stats">
+          <div class="hstat"><b data-count="12">0</b><span>INTELLIGENCE TOOLS</span></div>
+          <div class="hstat"><b data-count="12">0</b><span>CAREER FIELDS</span></div>
+          <div class="hstat"><b data-count="27">0</b><span>DEMO JOB LISTINGS</span></div>
+          <div class="hstat"><b data-count="100" data-suffix="%">0</b><span>OFFLINE · PRIVATE</span></div>
+        </div>
+      </div>
+      <div class="hero-visual">
+        <div class="lens-wrap">
+          <div class="lens-ring"></div><div class="lens-ring r2"></div><div class="lens-ring r3"></div>
+          <div class="lens-scan"></div>
+          <div class="lens-core">
+            <svg width="72" height="72" viewBox="0 0 48 48" fill="none">
+              <circle cx="24" cy="24" r="20" stroke="url(#hlg)" stroke-width="1.6" opacity=".7"/>
+              <circle cx="24" cy="24" r="8.5" fill="url(#hlg)"/>
+              <path d="M24 4v7M24 37v7M4 24h7M37 24h7" stroke="url(#hlg)" stroke-width="2" stroke-linecap="round"/>
+              <defs><linearGradient id="hlg" x1="0" y1="0" x2="48" y2="48">
+                <stop stop-color="#22e0ff"/><stop offset=".5" stop-color="#9d7bff"/><stop offset="1" stop-color="#ff6ec7"/>
+              </linearGradient></defs>
+            </svg>
+          </div>
+          <div class="float-chip fc1"><span class="dot" style="background:#7bf1a8"></span>Resume Score · 78/100</div>
+          <div class="float-chip fc2"><span class="dot" style="background:#ff6b81"></span>Deepfake signal · high</div>
+          <div class="float-chip fc3"><span class="dot" style="background:#22e0ff"></span>Top match · Software Eng</div>
+          <div class="float-chip fc4"><span class="dot" style="background:#ffc86b"></span>12 matching jobs</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== FEATURE HUB: one button per feature ==================== -->
+  <div class="section" id="featuresHub" style="padding-top:10px">
+    <div class="container">
+      <span class="eyebrow" data-i18n="hub.eyebrow">Every feature, one button</span>
+      <h2 class="section-title" data-i18n="hub.title">Pick a tool. <span class="text-grad">Press it.</span> Done.</h2>
+      <p class="section-sub" data-i18n="hub.sub">No hunting through panels — every engine has its own button here. Resume engines need your resume loaded first (one click on the sample).</p>
+      <div class="hub-grid">
+        <button class="hub-card" data-target="btnCheck"><span class="hub-icon">📊</span><b>Quality Check</b><small>Score /100 + full issue list</small><i>→</i></button>
+        <button class="hub-card" data-target="btnAI"><span class="hub-icon">🤖</span><b>AI Detector</b><small>Probability + flagged sentences</small><i>→</i></button>
+        <button class="hub-card" data-target="btnFix"><span class="hub-icon">✨</span><b>Auto-Regenerate</b><small>Rewrites & repairs the full resume</small><i>→</i></button>
+        <button class="hub-card" data-target="btnCareer"><span class="hub-icon">🧭</span><b>Careers & Jobs</b><small>Radar fit + job listings</small><i>→</i></button>
+        <button class="hub-card" data-target="btnJD"><span class="hub-icon">🎯</span><b>JD Match</b><small>Score vs a job post + tailoring</small><i>→</i></button>
+        <button class="hub-card" data-target="btnHeat"><span class="hub-icon">🔥</span><b>Sentence Heatmap</b><small>AI look per sentence + humanizer</small><i>→</i></button>
+        <button class="hub-card" data-target="btnCL"><span class="hub-icon">✉️</span><b>Cover Letter</b><small>Tailored & honest, editable</small><i>→</i></button>
+        <button class="hub-card" data-target="btnATS"><span class="hub-icon">📄</span><b>ATS Templates</b><small>4 machine-safe layouts</small><i>→</i></button>
+        <button class="hub-card" data-route="video"><span class="hub-icon">🎬</span><b>Media Lab</b><small>Deepfake signals in videos & photos</small><i>→</i></button>
+        <button class="hub-card" data-route="interview"><span class="hub-icon">🎤</span><b>Interview Prep</b><small>Voice answers, STAR scoring</small><i>→</i></button>
+        <button class="hub-card" data-route="dashboard"><span class="hub-icon">📈</span><b>Dashboard</b><small>Your session scores & history</small><i>→</i></button>
+        <button class="hub-card" data-chat="1"><span class="hub-icon">💬</span><b>Lens Copilot</b><small>Chat or talk — voice messenger</small><i>→</i></button>
+      </div>
+    </div>
+  </div>
+
+  <div class="section" style="padding-top:20px">
+    <div class="container">
+      <span class="eyebrow">Try it right now</span>
+      <h2 class="section-title">Every engine, <span class="text-grad">working live</span> in this page.</h2>
+      <p class="section-sub">No signup, no server, no uploads. Paste a resume (or load the built-in sample) and every engine runs on your machine.</p>
+      <div class="feature-grid">
+        <div class="card hoverable feature-card"><div class="icon">📊</div><h3>Quality Checker</h3><p>Score /100 across contact, structure, language, impact & ATS — a fix for every issue.</p><span class="tag">Live in browser</span></div>
+        <div class="card hoverable feature-card"><div class="icon">🤖</div><h3>AI Resume Detector</h3><p>Burstiness + LLM-phrase analysis → probability with the exact sentences flagged.</p><span class="tag">Live in browser</span></div>
+        <div class="card hoverable feature-card"><div class="icon">🛠️</div><h3>Resume Fixer</h3><p>“Responsible for building…” → “Built…”. Downloads the corrected file instantly.</p><span class="tag">Live in browser</span></div>
+        <div class="card hoverable feature-card"><div class="icon">🧭</div><h3>Careers & Jobs</h3><p>12-field radar fit + ranked job listings matched to your skills.</p><span class="tag">Live in browser</span></div>
+        <div class="card hoverable feature-card"><div class="icon">🎬</div><h3>Video Detector</h3><p>Real frame-by-frame analysis in your browser (2 of 4 server signals).</p><span class="tag">Live in browser*</span></div>
+        <div class="card hoverable feature-card"><div class="icon">🎯</div><h3>Job Match</h3><p>Paste a job post → ATS match score /100, missing keywords, and an honest tailoring plan.</p><span class="tag">Live in browser</span></div>
+        <div class="card hoverable feature-card"><div class="icon">🎤</div><h3>Interview Prep</h3><p>Personalized questions from your resume — answer by voice, scored on fillers, confidence & STAR.</p><span class="tag">Live in browser</span></div>
+        <div class="card hoverable feature-card"><div class="icon">💬</div><h3>Lens — Voice Copilot</h3><p>Chat bottom-right. Tap 🎙 to talk; it speaks back. Fully offline.</p><span class="tag">Live in browser</span></div>
+      </div>
+      <div style="text-align:center" class="mt-4">
+        <a class="btn btn-primary" href="#studio">Open the Studio →</a>
+        <button class="btn btn-ghost" style="margin-left:10px" onclick="document.getElementById('btnSample')?.click(); location.hash='#studio'">Load sample + go</button>
+      </div>
+      <div class="honesty mt-4">
+        <div class="big">⚖️</div>
+        <p><b>Honest by design.</b> No AI detector is ever fully accurate. TruthLens reports <i>probabilities with evidence</i>, not verdicts — you always see which signals fired and how strongly. *Browser mode uses 2 signals; the Flask server runs all 4 (adds face-stability and face-geometry).</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================== STUDIO ============================== -->
+<section class="route hidden" data-route="studio" id="pg-studio">
+  <div class="nav-pad"></div>
+  <div class="page-head" style="padding-top:20px">
+    <div class="container">
+      <span class="eyebrow" data-i18n="studio.eyebrow">Resume Studio</span>
+      <h1 data-i18n="studio.title">One resume. <span class="text-grad">Every engine.</span></h1>
+      <p data-i18n="studio.sub">Paste resume text, load the sample, or open a <b>.txt · .pdf · .docx</b> file — text is extracted right in your browser. Nothing is ever uploaded.</p>
+      <p style="margin-top:10px"><span class="chip" style="border-color:rgba(123,241,168,.4);color:#7bf1a8"
+        title="Every engine runs locally in your browser with transparent heuristics. No API key exists, none is needed — nothing is missing.">🧠 AI engines: 100% LOCAL — no API key needed · 12/12 offline ✔</span></p>
+    </div>
+  </div>
+  <div class="container" style="padding-bottom:80px">
+    <div class="card panel">
+      <div class="studio-grid">
+        <div>
+          <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px">
+            <button class="btn btn-ghost btn-sm" id="btnSample">📋 Load built-in sample</button>
+            <button class="btn btn-ghost btn-sm" id="btnTxtFile">📄 Open file… <small>(.txt · .pdf · .docx)</small></button>
+            <input type="file" id="txtInput" accept=".txt,.md,.text,.pdf,.docx" hidden>
+          </div>
+          <div class="disclaimer hidden" id="binaryWarn" style="margin-bottom:12px;border-color:rgba(255,107,129,.45);background:rgba(255,107,129,.07);color:#ffd3da">
+            ⛔ <b>You're pasting raw file code, not text.</b> That blob starting with <span class="mono">%PDF-</span> or <span class="mono">PK</span> is the *inside* of a file — engines can't read it. Instead: click <b>Open file…</b> and pick the actual <b>.pdf</b> or <b>.docx</b> (I'll extract the text in your browser), or open the PDF, select-all, copy, and paste the plain text.
+          </div>
+          <textarea id="resumeText" placeholder="Paste your resume text here…
+
+Tip: click “Load built-in sample” to instantly try all four engines on a flawed demo resume." spellcheck="false"></textarea>
+          <div id="fileChip"></div>
+        </div>
+        <div>
+          <h3 style="margin-bottom:14px;font-size:16px">⚡ Engines</h3>
+          <div class="tool-actions" style="flex-direction:column;margin:0">
+            <button class="tool-btn" id="btnCheck" disabled><span class="t-icon">📊</span><b data-i18n="tb.check.b">Quality Check</b><small data-i18n="tb.check.s">Score /100 + full issue list</small></button>
+            <button class="tool-btn" id="btnAI" disabled><span class="t-icon">🤖</span><b data-i18n="tb.ai.b">AI Detector</b><small data-i18n="tb.ai.s">Probability + flagged sentences</small></button>
+            <button class="tool-btn" id="btnFix" disabled><span class="t-icon">✨</span><b data-i18n="tb.fix.b">Auto-Regenerate</b><small data-i18n="tb.fix.s">Rewrites & repairs the full resume</small></button>
+            <button class="tool-btn" id="btnCareer" disabled><span class="t-icon">🧭</span><b data-i18n="tb.career.b">Careers & Jobs</b><small data-i18n="tb.career.s">Radar fit + listings</small></button>
+            <button class="tool-btn" id="btnJD" disabled><span class="t-icon">🎯</span><b data-i18n="tb.jd.b">Match a Job</b><small data-i18n="tb.jd.s">JD score + tailoring</small></button>
+            <button class="tool-btn" id="btnHeat" disabled><span class="t-icon">🔥</span><b data-i18n="tb.heat.b">Heatmap</b><small data-i18n="tb.heat.s">Per-sentence AI look + humanizer</small></button>
+            <button class="tool-btn" id="btnCL" disabled><span class="t-icon">✉️</span><b data-i18n="tb.cl.b">Cover Letter</b><small data-i18n="tb.cl.s">Tailored + honest, editable</small></button>
+            <button class="tool-btn" id="btnATS" disabled><span class="t-icon">📄</span><b data-i18n="tb.ats.b">ATS Templates</b><small data-i18n="tb.ats.s">4 machine-safe layouts</small></button>
+          </div>
+          <div class="disclaimer">PDF reports, user accounts, Claude-powered chat, live Adzuna jobs and DOCX/PDF exports run on the Flask server — free to start locally with <span class="mono" style="color:var(--cyan)">python run.py</span>.</div>
+        </div>
+      </div>
+
+      <!-- QUALITY -->
+      <div class="result-panel" id="resCheck">
+        <h2 style="font-size:20px;margin-bottom:18px">📊 Quality Report <span id="gradeChip" class="badge quality" style="font-size:14px"></span></h2>
+        <div class="result-head">
+          <div class="gauge-wrap"><canvas id="qualityGauge" data-height="150" height="150"></canvas><div class="gval"><b id="qualityScore">–</b><small>Resume Score</small></div></div>
+          <div class="cat-bars" id="catBars"></div>
+        </div>
+        <div class="grid-2 mt-3" id="checkStats"></div>
+        <h3 class="mt-4 mb-2" style="font-size:16px">Issues found <span class="text-muted" id="issueCount" style="font-size:13px"></span></h3>
+        <div id="issueList"></div>
+        <div class="card mt-3" style="padding:16px;display:flex;gap:12px;align-items:center;flex-wrap:wrap;background:rgba(123,241,168,.06);border-color:rgba(123,241,168,.25)">
+          <div style="flex:1;min-width:220px;font-size:14px">✨ <b>Fix everything in one click</b> — regenerate a clean, corrected version of this resume from the issues above.</div>
+          <button class="btn btn-primary" id="btnRegen">✨ Auto-Regenerate my resume</button>
+        </div>
+      </div>
+
+      <!-- AI -->
+      <div class="result-panel" id="resAI">
+        <h2 style="font-size:20px;margin-bottom:18px">🤖 AI-Writing Probability</h2>
+        <div class="result-head">
+          <div class="gauge-wrap"><canvas id="aiGauge" data-height="150" height="150"></canvas><div class="gval"><b id="aiScore">–</b><small>AI Probability</small></div></div>
+          <div style="flex:1;min-width:260px">
+            <h3 id="aiBand" style="font-size:18px"></h3>
+            <p class="text-muted" id="aiConf" style="font-size:13px;margin-bottom:14px"></p>
+            <div class="cat-bars" id="aiSignals"></div>
+          </div>
+        </div>
+        <h3 class="mt-4 mb-2" style="font-size:16px">Most AI-sounding sentences</h3>
+        <div id="aiSentences"></div>
+        <div class="disclaimer" id="aiDisclaimer"></div>
+      </div>
+
+      <!-- FIX -->
+      <div class="result-panel" id="resFix">
+        <h2 style="font-size:20px;margin-bottom:18px">🛠️ Fixed Resume <span class="badge quality" id="fixCount"></span></h2>
+        <div id="fixDelta"></div>
+        <div style="display:flex;gap:12px;flex-wrap:wrap" class="mb-2">
+          <a class="btn btn-primary" id="dlTxt" href="#" download>⬇ Download corrected .txt</a>
+          <button class="btn btn-ghost" id="btnCopyFixed">📋 Copy to clipboard</button>
+          <button class="btn btn-ghost" id="btnRecheck">🔄 Re-check the fixed version</button>
+        </div>
+        <p class="text-muted" id="fixAdded" style="font-size:13.5px"></p>
+        <div class="chips mb-3" id="fixSummary"></div>
+        <h3 class="mb-2" style="font-size:16px">✨ Your regenerated resume <span class="text-muted" style="font-size:13px">(fully editable — tweak, then re-check or copy)</span></h3>
+        <textarea id="fixEdit" class="input" rows="12" spellcheck="false"
+          style="font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13.5px;line-height:1.55"></textarea>
+        <h3 class="mt-4 mb-2" style="font-size:16px">What changed <span class="text-muted" style="font-size:13px">(before → after)</span></h3>
+        <div id="fixList"></div>
+        <div class="disclaimer" id="fixNote"></div>
+      </div>
+
+      <!-- SENTENCE HEATMAP -->
+      <div class="result-panel" id="resHeat">
+        <h2 style="font-size:20px;margin-bottom:18px">🔥 Sentence Heatmap <span id="heatBand" class="badge" style="font-size:14px"></span></h2>
+        <div class="chips mb-3" id="heatStats"></div>
+        <p class="text-muted" style="font-size:13.5px;margin-bottom:14px">Every sentence colored by how AI-typical it <i>looks</i> —
+          <span style="color:#7bf1a8">green = natural</span>, <span style="color:#ffd166">amber = machine-flavored</span>,
+          <span style="color:#ff6b81">red = personalize this first</span>. Hover/tap the cues for the suggested fix.</p>
+        <div id="heatList" style="display:grid;gap:10px"></div>
+        <h3 class="mt-4 mb-2" style="font-size:16px">✨ Humanizer <span class="text-muted" style="font-size:13px">(suggestions applied — edit freely, then re-scan)</span></h3>
+        <textarea id="heatEdit" class="input" rows="10" spellcheck="false"
+          style="font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13.5px;line-height:1.55"></textarea>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:10px">
+          <button class="btn btn-ghost btn-sm" id="heatCopy">📋 Copy humanized text</button>
+          <button class="btn btn-ghost btn-sm" id="heatRescan">🔁 Re-scan my edits</button>
+          <span class="text-muted" style="font-size:13px" id="heatMsg"></span>
+        </div>
+        <div class="disclaimer" id="heatNote"></div>
+      </div>
+
+      <!-- COVER LETTER -->
+      <div class="result-panel" id="resCL">
+        <h2 style="font-size:20px;margin-bottom:14px">✉️ Cover Letter Generator <span id="clMetaChip" class="badge quality" style="font-size:14px"></span></h2>
+        <p class="text-muted" style="font-size:13.5px;margin-bottom:14px">Built strictly from facts found in <b>your</b> resume + the JD you paste. Nothing is invented — what the engine can't know appears as [brackets], each with a fill-checklist note. Fill them truthfully, then copy or download. Runs 100% in your browser.</p>
+        <div id="clInputWrap">
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;margin-bottom:10px">
+            <input class="input" id="clName" placeholder="Your name (optional)">
+            <input class="input" id="clCompany" placeholder="Company (optional)">
+            <input class="input" id="clRole" placeholder="Role title (optional)">
+          </div>
+          <textarea id="clJD" class="input" rows="6" placeholder="Paste the FULL job description here (recommended — the letter tailors itself to it)…"></textarea>
+          <div style="display:flex;gap:10px;margin-top:10px;align-items:center;flex-wrap:wrap">
+            <button class="btn btn-primary" id="btnCLRun">✨ Generate my letter</button>
+            <button class="btn btn-ghost btn-sm" id="btnCLUseJD">⤵ Use the JD from “Match a Job”</button>
+            <span class="text-muted" id="clErr" style="font-size:12.5px"></span>
+          </div>
+        </div>
+        <div id="clOut" class="hidden">
+          <div class="chips mb-3" id="clStats"></div>
+          <textarea id="clEdit" class="input" rows="16" spellcheck="false"
+            style="font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13.5px;line-height:1.6"></textarea>
+          <h3 class="mt-4 mb-2" style="font-size:16px">✅ Fill-checklist <span class="text-muted" style="font-size:13px">(replace every bracket with the truth — or delete it)</span></h3>
+          <div id="clChecklist" style="display:grid;gap:8px"></div>
+          <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:14px">
+            <button class="btn btn-primary btn-sm" id="clCopy">📋 Copy letter</button>
+            <button class="btn btn-ghost btn-sm" id="clDl">⬇ Download .txt</button>
+            <button class="btn btn-ghost btn-sm" id="clAgain">↩ Tweak inputs</button>
+            <span class="text-muted" style="font-size:13px" id="clMsg"></span>
+          </div>
+          <div class="disclaimer" id="clNote"></div>
+        </div>
+      </div>
+
+      <!-- ATS TEMPLATES -->
+      <div class="result-panel" id="resATS">
+        <h2 style="font-size:20px;margin-bottom:14px">📄 ATS Resume Templates <span id="atsMetaChip" class="badge quality" style="font-size:14px"></span></h2>
+        <p class="text-muted" style="font-size:13.5px;margin-bottom:14px">Recruiters' ATS software chokes on columns, tables, text boxes and graphics. These layouts are single-column with standard headings — <b>your content is rearranged, never invented</b>. Every render is re-parsed by the engine to prove a machine can read it. Runs 100% in your browser.</p>
+        <div id="atsPick">
+          <div id="atsCards" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px"></div>
+          <div style="display:flex;gap:10px;margin-top:12px;align-items:center;flex-wrap:wrap">
+            <button class="btn btn-primary" id="btnATSRun">🧩 Apply template</button>
+            <span class="text-muted" id="atsErr" style="font-size:12.5px"></span>
+          </div>
+        </div>
+        <div id="atsOut" class="hidden">
+          <div class="chips mb-3" id="atsStats"></div>
+          <div class="card" id="atsVerif" style="padding:12px 16px;font-size:13.5px;margin-bottom:12px"></div>
+          <textarea id="atsEdit" class="input" rows="18" spellcheck="false"
+            style="font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px;line-height:1.55"></textarea>
+          <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:12px">
+            <button class="btn btn-primary btn-sm" id="atsCopy">📋 Copy</button>
+            <button class="btn btn-ghost btn-sm" id="atsDl">⬇ Download .txt</button>
+            <button class="btn btn-ghost btn-sm" id="atsAgain">↩ Pick another template</button>
+            <span class="text-muted" style="font-size:13px" id="atsMsg"></span>
+          </div>
+          <p class="text-muted" style="font-size:12px;margin-top:6px">The .txt download contains exactly what you see (including your edits). Styled DOCX & PDF exports are in the full server app (🏆).</p>
+          <div class="disclaimer" id="atsNote"></div>
+        </div>
+      </div>
+
+      <!-- CAREERS -->
+      <div class="result-panel" id="resCareer">
+        <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:18px">
+          <h2 style="font-size:20px;margin:0">🧭 Career-Field Fit</h2>
+          <a class="btn btn-ghost btn-sm" href="#interview" style="margin-left:auto">🎤 Practice interview for these roles →</a>
+        </div>
+        <div class="split-2">
+          <div id="fieldCards"></div>
+          <div class="card" style="padding:18px">
+            <canvas id="radar" class="chart" data-height="330" height="330"></canvas>
+            <p class="text-muted mt-2" style="font-size:13px" id="skillCount"></p>
+            <div class="chips mt-2" id="skillChips"></div>
+          </div>
+        </div>
+        <h3 class="mt-4 mb-2" style="font-size:16px">Matched job listings <span class="text-muted" id="jobCount" style="font-size:13px"></span></h3>
+        <div id="jobList" style="display:grid;gap:10px"></div>
+      </div>
+
+      <!-- JD MATCH RESULT -->
+      <div class="result-panel" id="resJD">
+        <h2 style="font-size:20px;margin-bottom:18px">🎯 Job-Description Match <span id="jdBandChip" class="badge" style="font-size:14px"></span></h2>
+        <div id="jdInputWrap">
+          <textarea id="jdText" class="input" rows="7" placeholder="Paste the FULL job description here — title, responsibilities, required skills."></textarea>
+          <div style="display:flex;gap:10px;margin-top:10px;align-items:center;flex-wrap:wrap">
+            <button class="btn btn-primary" id="btnJDRun">🔍 Analyze match</button>
+            <button class="btn btn-ghost btn-sm" id="btnJDSample">📋 Try a sample job post</button>
+            <span class="text-muted" style="font-size:12.5px">100% in-browser — nothing leaves this page.</span>
+          </div>
+        </div>
+        <div id="jdOut" class="hidden">
+          <div class="result-head">
+            <div class="gauge-wrap">
+              <canvas id="jdGauge" data-height="150" height="150"></canvas>
+              <div class="gval"><b id="jdScore">–</b><small>JD Match</small></div>
+            </div>
+            <div class="cat-bars" id="jdBars"></div>
+          </div>
+          <p class="text-muted" style="font-size:13.5px;margin-bottom:14px" id="jdSeniority"></p>
+          <div class="grid-2">
+            <div class="card" style="padding:16px">
+              <b style="font-size:14px">✅ You match <span id="jdMatchedN"></span> required skills</b>
+              <div class="chips mt-2" id="jdMatched"></div>
+            </div>
+            <div class="card" style="padding:16px">
+              <b style="font-size:14px">❌ Missing from your resume <span id="jdMissingN"></span></b>
+              <div class="chips mt-2" id="jdMissing"></div>
+            </div>
+          </div>
+          <div class="card mt-3" style="padding:16px" id="jdKwWrap">
+            <b style="font-size:14px">🔑 JD keywords your resume doesn't use</b>
+            <div class="chips mt-2" id="jdKeywords"></div>
+          </div>
+          <div class="card mt-3" style="padding:18px;background:rgba(123,241,168,.06);border-color:rgba(123,241,168,.25)">
+            <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+              <b style="font-size:14.5px">✍️ Tailored summary for this job</b>
+              <button class="btn btn-ghost btn-sm" id="jdCopy" style="margin-left:auto">Copy</button>
+            </div>
+            <textarea id="jdSummary" class="input" rows="4" style="margin-top:8px;font-size:15px;line-height:1.55"
+              title="Fully editable — rewrite it in your own voice before using it"></textarea>
+            <div id="jdWeave" style="display:grid;gap:8px;margin-top:10px"></div>
+            <p class="text-muted" style="font-size:12.5px;margin-top:10px">⚖️ <span id="jdHonesty"></span></p>
+          </div>
+          <button class="btn btn-ghost btn-sm mt-3" id="jdAgain">↩ Analyze another job post</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================== VIDEO ============================== -->
+<section class="route hidden" data-route="interview" id="pg-interview">
+  <div class="nav-pad"></div>
+  <div class="page-head" style="padding-top:20px">
+    <div class="container">
+      <span class="eyebrow">🎤 Interview Prep</span>
+      <h1>Say it <span class="text-grad">out loud</span>. Get scored.</h1>
+      <p>Personalized questions built from the resume in your Studio — answer by voice or text, and get scored
+         on structure, filler words, confidence, STAR story and relevance. A model answer for every question.</p>
+    </div>
+  </div>
+  <div class="container" style="padding-bottom:80px">
+
+    <div class="card panel" id="ivSetup">
+      <div style="display:flex;gap:14px;flex-wrap:wrap;align-items:flex-end">
+        <div style="flex:2;min-width:240px">
+          <div class="text-muted" style="font-size:13px" id="ivMeta">Using the resume currently loaded in the Studio.</div>
+        </div>
+        <div style="flex:1;min-width:200px">
+          <label style="display:block;font-size:13px;color:var(--muted);margin-bottom:7px;font-weight:600">Target field</label>
+          <select id="ivRole" class="input"><option value="">Auto-detect from my resume</option></select>
+        </div>
+        <button class="btn btn-primary" id="ivGen">✨ Generate my questions</button>
+      </div>
+    </div>
+
+    <div class="card panel hidden" id="ivBoardCard">
+      <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:16px">
+        <h2 style="font-size:20px;margin:0">Your question set</h2>
+        <span class="chip" id="ivField"></span>
+        <span style="margin-left:auto;font-size:13.5px" class="text-muted" id="ivProgress"></span>
+      </div>
+      <div id="ivBoard" style="display:grid;gap:10px"></div>
+    </div>
+
+    <div class="card panel hidden" id="ivPractice">
+      <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+        <span class="chip" id="ivCat"></span>
+        <span style="margin-left:auto;display:flex;gap:8px">
+          <button class="btn btn-ghost btn-sm" id="ivPrev">← Prev</button>
+          <button class="btn btn-ghost btn-sm" id="ivNext">Next →</button>
+        </span>
+      </div>
+      <h2 style="font-size:21px;margin:14px 0 6px" id="ivQ"></h2>
+      <p class="text-muted" style="font-size:13.5px;margin-bottom:16px">💡 <span id="ivTip"></span></p>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:12px">
+        <button class="btn btn-ghost" id="ivSpeak">🔊 Read question</button>
+        <button class="btn btn-primary" id="ivMic">🎤 Answer by voice</button>
+        <span id="ivRec" class="text-muted" style="font-size:13.5px"></span>
+      </div>
+      <textarea id="ivAnswer" class="input" rows="6" placeholder="Your answer appears here as you speak — or type it, then hit Score."></textarea>
+      <div style="display:flex;align-items:center;gap:12px;margin-top:10px">
+        <span class="text-muted" style="font-size:12.5px" id="ivWords">0 words</span>
+        <button class="btn btn-primary" style="margin-left:auto" id="ivScore">📊 Score my answer</button>
+      </div>
+      <div id="ivResult" class="hidden" style="margin-top:22px">
+        <div class="result-head">
+          <div class="gauge-wrap">
+            <canvas id="ivGauge" data-height="150" height="150"></canvas>
+            <div class="gval"><b id="ivScoreVal">–</b><small>Answer score</small></div>
+          </div>
+          <div class="cat-bars" id="ivBars"></div>
+        </div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;margin:14px 0" id="ivChips"></div>
+        <div id="ivStar"></div>
+        <ul style="margin:10px 0 0 18px;display:grid;gap:6px" id="ivFeedback"></ul>
+        <details style="margin-top:16px" class="card" id="ivModelWrap">
+          <summary style="cursor:pointer;padding:12px 16px;font-weight:600">✨ See a model answer <span class="text-muted" style="font-weight:400">(adapt it with YOUR real numbers — never memorize it)</span></summary>
+          <div style="padding:0 16px 14px" class="text-muted" id="ivModel"></div>
+        <div style="padding:0 16px 14px"><button class="btn btn-ghost btn-sm" type="button" onclick="navigator.clipboard&&navigator.clipboard.writeText(document.getElementById('ivModel').textContent).then(()=>TL.toast('Model answer copied — adapt it with YOUR numbers ✨','info',2200))">📋 Copy model answer</button></div>
+        </details>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="route hidden" data-route="video" id="pg-video">
+  <div class="nav-pad"></div>
+  <div class="page-head" style="padding-top:20px">
+    <div class="container">
+      <span class="eyebrow">Video Lab</span>
+      <h1>Deepfake <span class="text-grad">signal scanner</span> 🎬</h1>
+      <p>Pick a local video file — frames are sampled and analyzed <b>right in your tab</b> (Laplacian texture uniformity + temporal jumps). It never leaves your device. Face-stability signals (Haar cascade) run on the Flask server.</p>
+    </div>
+  </div>
+  <div class="container" style="padding-bottom:80px;max-width:840px">
+    <div class="card panel">
+      <input type="file" id="vfileInput" accept="video/*,image/jpeg,image/png,image/webp,image/bmp,.jpg,.jpeg,.png,.webp,.bmp" hidden>
+      <div class="dropzone" id="vdz">
+        <div class="dz-icon">🎬</div>
+        <h3>Drop a video or photo here, or click to browse</h3>
+        <p>Video: MP4 (H.264) ✓ WebM ✓ · Photo: JPG ✓ PNG ✓ WEBP ✓ · analyzed locally, never uploaded · up to ~250 MB</p>
+      </div>
+      <div id="vidErr"></div>
+      <div class="progress-wrap" id="vprog">
+        <div class="progress-label"><span id="vprogText">Queued…</span><span id="vprogPct">0%</span></div>
+        <div class="progress-track"><i id="vprogBar"></i></div>
+      </div>
+      <div class="result-panel" id="vres">
+        <h2 style="font-size:20px;margin-bottom:18px">🎬 Analysis Result</h2>
+        <div class="result-head">
+          <div class="gauge-wrap"><canvas id="vidGauge" data-height="150" height="150"></canvas><div class="gval"><b id="vidScore">–</b><small>AI Probability</small></div></div>
+          <div style="flex:1;min-width:260px">
+            <h3 id="vidBand" style="font-size:18px"></h3>
+            <p class="text-muted" id="vidStats" style="font-size:13px"></p>
+            <div class="cat-bars mt-2" id="vidSignals"></div>
+          </div>
+        </div>
+        <h3 class="mt-4 mb-2" style="font-size:16px" id="vidTlHead">Signal timeline</h3>
+        <canvas id="vidTimeline" class="chart card" style="padding:14px" data-height="140" height="140"></canvas>
+        <div class="disclaimer" id="vidDisclaimer"></div>
+      </div>
+    </div>
+    <div class="honesty mt-4">
+      <div class="big">🧪</div>
+      <p><b>Stretch module, honest limits.</b> Heuristic signals, not a trained model: cutting-edge generators can pass, compressed real video can trip. The Flask server adds face-flicker and face-geometry-drift signals for a 4-signal score. One lens — never proof.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============================== DASHBOARD ============================== -->
+<section class="route hidden" data-route="dashboard" id="pg-dashboard">
+  <div class="nav-pad"></div>
+  <div class="page-head" style="padding-top:20px">
+    <div class="container">
+      <span class="eyebrow">Session Dashboard</span>
+      <h1>Your <span class="text-grad">trajectory</span> 🚀</h1>
+      <p>Every analysis you've run in this browser, saved locally (localStorage — no account needed for the demo).</p>
+    </div>
+  </div>
+  <div class="container" style="padding-bottom:80px">
+    <div class="dash-grid">
+      <div class="card stat-card"><div class="label">Analyses</div><div class="value" id="dTotal">0</div><div class="sub">this session</div></div>
+      <div class="card stat-card"><div class="label">Avg Resume Score</div><div class="value" id="dAvg">—</div></div>
+      <div class="card stat-card"><div class="label">Best Resume Score</div><div class="value" id="dBest">—</div></div>
+      <div class="card stat-card"><div class="label">AI / Video Scans</div><div class="value" id="dScans">0</div></div>
+      <div class="card stat-card"><div class="label">🎤 Interview Practice</div><div class="value" id="dIv">0</div><div class="sub" id="dIvAvg">no practice yet</div></div>
+    </div>
+    <div class="card panel">
+      <h2>📈 Score history</h2>
+      <canvas id="historyChart" class="chart" data-height="280" height="280"></canvas>
+      <p class="text-muted mt-2" style="font-size:12.5px">● Cyan = Resume Score · ● Violet = AI-probability / Video</p>
+    </div>
+    <div class="card panel mt-3">
+      <h2>🕘 Recent activity</h2>
+      <table class="table">
+        <thead><tr><th>Time</th><th>Action</th><th>Type</th><th>Score</th></tr></thead>
+        <tbody id="dRows"></tbody>
+      </table>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer class="footer">
+  <div class="container footer-inner">
+    <div><b>TruthLens AI</b> · Interactive offline demo<br>
+    <span class="text-muted">All detections are probabilistic estimates with visible reasoning — never absolute verdicts.</span></div>
+    <div>Full app: <span class="mono" style="color:var(--cyan)">python run.py</span></div>
+  </div>
+</footer>
+
+<!-- server modal -->
+<div class="modal-overlay hidden" id="serverModal">
+  <div class="card modal-box">
+    <h2 style="margin-bottom:8px">🚀 Run the full TruthLens AI server</h2>
+    <p class="text-muted" style="font-size:14px">Everything in this demo, plus: user accounts & persistent dashboards, PDF/DOCX resume parsing, DOCX & PDF fixed-resume exports, full 4-signal video analysis with face tracking, downloadable PDF reports, Claude-powered Lens, live Adzuna jobs, admin panel & email alerts.</p>
+    <div class="cmd-block">cd truthlens
+pip install -r requirements.txt
+python seed.py && python run.py</div>
+    <p class="text-muted" style="font-size:13px">Then open <span class="mono" style="color:var(--cyan)">http://localhost:5000</span> · admin: admin@truthlens.ai / Admin@12345</p>
+    <div style="display:flex;gap:10px;margin-top:18px;flex-wrap:wrap">
+      <button class="btn btn-primary btn-sm" id="copyCmds">📋 Copy commands</button>
+      <button class="btn btn-ghost btn-sm" id="closeServerModal">Close</button>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== CHAT WIDGET ==================== -->
+<button id="chat-fab" aria-label="Chat with Lens">
+  <svg viewBox="0 0 24 24" fill="none" stroke="#04101f" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/>
+    <circle cx="9" cy="11.5" r=".8" fill="#04101f"/><circle cx="12.5" cy="11.5" r=".8" fill="#04101f"/><circle cx="16" cy="11.5" r=".8" fill="#04101f"/>
+  </svg>
+</button>
+<div id="chat-panel" class="hidden" role="dialog" aria-label="Lens chat">
+  <div class="chat-head">
+    <div class="chat-avatar">L</div>
+    <div class="meta"><b data-i18n="chat.head">Lens — Career Copilot</b><span data-i18n="chat.sub">online · 🎙 voice ready</span></div>
+    <div class="spacer"></div>
+    <button id="chat-tts" class="icon-btn" title="Toggle voice replies">🔊</button>
+    <button id="chat-close" class="icon-btn" title="Close">✕</button>
+  </div>
+  <div id="chat-messages"></div>
+  <div class="chat-chips">
+    <button data-q="How do I improve my resume score?">📈 Improve my score</button>
+    <button data-q="Which career field fits me?">🧭 Find my field</button>
+    <button data-q="Give me interview tips">🎤 Interview tips</button>
+    <button data-q="How does the AI detector work?">🔍 AI detector?</button>
+  </div>
+  <div class="chat-input-row">
+    <button id="chat-mic" class="round-btn" title="Voice message">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/>
+        <path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/>
+      </svg>
+    </button>
+    <span id="voice-wave"></span>
+    <input id="chat-input" type="text" placeholder="Ask Lens anything…" data-i18n-ph="chat.ph" maxlength="2000" autocomplete="off">
+    <button id="chat-send" class="round-btn send" title="Send">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/>
+      </svg>
+    </button>
+  </div>
+</div>
+
+<script>
+/*INLINE_EXTRACT_JS*/
+</script>
+<script>
+/*INLINE_ENGINES*/
+</script>
+<script>
+/*INLINE_MAIN_JS*/
+</script>
+<script>
+/*INLINE_APP_JS*/
+</script>
+</body>
+</html>

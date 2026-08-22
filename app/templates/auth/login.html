@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}Login — TruthLens AI{% endblock %}
+{% block content %}
+<div class="page-head"></div>
+<div class="container" style="padding-bottom:80px">
+  <div class="card form-card reveal in">
+    <h1>Welcome back 👋</h1>
+    <p class="sub">Log in to see your score history and saved analyses.</p>
+    <form method="post">
+      <div class="field">
+        <label>Email</label>
+        <input type="email" name="email" required placeholder="you@example.com" autofocus>
+      </div>
+      <div class="field">
+        <label>Password</label>
+        <input type="password" name="password" required placeholder="••••••••">
+      </div>
+      <div class="checkbox-row"><input type="checkbox" name="remember" id="rem"><label for="rem" style="margin:0">Keep me logged in</label></div>
+      <button class="btn btn-primary" style="width:100%;justify-content:center">Login →</button>
+    </form>
+    <p class="form-alt">New here? <a href="{{ url_for('auth.register') }}">Create an account</a></p>
+  </div>
+</div>
+{% endblock %}

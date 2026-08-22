@@ -1,0 +1,15 @@
+Raj Kaur
+Mechanical engineer, 6 years. Ludhiana.
+I fix machines and design parts.
+
+What I've done
+At PrecisionParts (2021 to now) I run the CAD library in SolidWorks. Cut drawing rework by about 30% last year, mostly by forcing one template on everyone. Before that, two years on the shop floor at Kasturi Mills — breakdowns, PLC faults, the usual. I once rebuilt a gearbox jig over a weekend because the vendor wanted 40 days and 2 lakh. We shipped Monday.
+
+Tools
+AutoCAD, SolidWorks, a bit of ANSYS when I've no choice. GD&T. Can read a P&ID without crying.
+
+Education
+B.E. Mechanical, PTU, 2019.
+
+Etc.
+I ride a Bullet, I mentor two interns, and my tolerance for meetings is famously low.

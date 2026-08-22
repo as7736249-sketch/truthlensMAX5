@@ -1,0 +1,826 @@
+{% extends "base.html" %}
+{% block title %}Resume Studio — TruthLens AI{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div class="container">
+    <span class="eyebrow" data-i18n="studio.eyebrow">Resume Studio</span>
+    <h1 data-i18n="studio.title">One upload. <span class="text-grad">Every engine.</span></h1>
+    <p data-i18n="studio.sub">Quality score, AI-writing scan, one-click fixer, and career matching — all from a single file.</p>
+    <p style="margin-top:10px"><span class="chip" id="aiStatusChip" title="">🧠 AI engines: checking…</span></p>
+  </div>
+</div>
+
+<section class="container" style="padding-bottom:80px">
+  <div class="card panel">
+    <input type="file" id="fileInput" accept=".pdf,.docx,.txt" hidden>
+    <div class="dropzone" id="dz">
+      <div id="dzBody">
+        <div class="dz-icon">📄</div>
+        <h3 data-i18n="dz.title">Drop your resume here, or click to browse</h3>
+        <p data-i18n="dz.sub">PDF · DOCX · TXT — max 256 MB · processed on this server, never shared</p>
+      </div>
+    </div>
+    <div id="fileChip"></div>
+
+    <details id="pasteBox" style="margin-top:14px">
+      <summary style="cursor:pointer;font-size:14.5px">⌨️ No file? <b>Paste your resume text instead</b></summary>
+      <textarea id="pasteText" class="input mt-2" rows="7" placeholder="Paste the full text of your resume here (any language) — it will be analysed exactly like an uploaded file, on this server only."></textarea>
+      <button class="btn btn-ghost btn-sm mt-2" id="btnPaste">Use pasted text →</button>
+      <span class="text-muted" id="pasteErr" style="font-size:12.5px;margin-left:10px"></span>
+    </details>
+
+    <div class="tool-actions">
+      <button class="tool-btn" id="btnCheck" disabled><span class="t-icon">📊</span><b data-i18n="tb.check.b">Quality Check</b><small data-i18n="tb.check.s">Score /100 + issues</small></button>
+      <button class="tool-btn" id="btnAI" disabled><span class="t-icon">🤖</span><b data-i18n="tb.ai.b">AI Detector</b><small data-i18n="tb.ai.s">Probability + reasoning</small></button>
+      <button class="tool-btn" id="btnFix" disabled><span class="t-icon">🛠️</span><b data-i18n="tb.fix.b">Auto-Regenerate</b><small data-i18n="tb.fix.s">Rewrites + DOCX & PDF</small></button>
+      <button class="tool-btn" id="btnCareer" disabled><span class="t-icon">🧭</span><b data-i18n="tb.career.b">Careers & Jobs</b><small data-i18n="tb.career.s">Top fields + listings</small></button>
+      <button class="tool-btn" id="btnReport" disabled><span class="t-icon">📑</span><b data-i18n="tb.report.b">PDF Report</b><small data-i18n="tb.report.s">Full analysis download</small></button>
+      <button class="tool-btn" id="btnJD" disabled><span class="t-icon">🎯</span><b data-i18n="tb.jd.b">Match a Job</b><small data-i18n="tb.jd.s">ATS score + tailoring</small></button>
+      <button class="tool-btn" id="btnHeat" disabled><span class="t-icon">🔥</span><b data-i18n="tb.heat.b">Heatmap</b><small data-i18n="tb.heat.s">Per-sentence AI look + humanizer</small></button>
+      <button class="tool-btn" id="btnCL" disabled><span class="t-icon">✉️</span><b data-i18n="tb.cl.b">Cover Letter</b><small data-i18n="tb.cl.s">Tailored + honest, editable</small></button>
+      <button class="tool-btn" id="btnATS" disabled><span class="t-icon">📄</span><b data-i18n="tb.ats.b">ATS Templates</b><small data-i18n="tb.ats.s">4 machine-safe layouts</small></button>
+    </div>
+
+    <!-- QUALITY RESULT -->
+    <div class="result-panel" id="resCheck">
+      <h2 style="font-size:20px;margin-bottom:18px">📊 Quality Report <span id="gradeChip" class="badge quality" style="font-size:14px"></span></h2>
+      <div class="result-head">
+        <div class="gauge-wrap">
+          <canvas id="qualityGauge" data-height="150" height="150"></canvas>
+          <div class="gval"><b id="qualityScore">–</b><small>Resume Score</small></div>
+        </div>
+        <div class="cat-bars" id="catBars"></div>
+      </div>
+      <div class="grid-2 mt-3" id="checkStats"></div>
+      <h3 class="mt-4 mb-2" style="font-size:16px">Issues found <span class="text-muted" id="issueCount" style="font-size:13px"></span></h3>
+      <div id="issueList"></div>
+      <div class="card mt-3" style="padding:16px;display:flex;gap:12px;align-items:center;flex-wrap:wrap;background:rgba(123,241,168,.06);border-color:rgba(123,241,168,.25)">
+        <div style="flex:1;min-width:220px;font-size:14px">✨ <b>Fix everything in one click</b> — regenerate a clean, corrected version of this resume from the issues above.</div>
+        <button class="btn btn-primary" id="btnRegen">✨ Auto-Regenerate my resume</button>
+      </div>
+    </div>
+
+    <!-- AI RESULT -->
+    <div class="result-panel" id="resAI">
+      <h2 style="font-size:20px;margin-bottom:18px">🤖 AI-Writing Probability</h2>
+      <div class="result-head">
+        <div class="gauge-wrap">
+          <canvas id="aiGauge" data-height="150" height="150"></canvas>
+          <div class="gval"><b id="aiScore">–</b><small>AI Probability</small></div>
+        </div>
+        <div style="flex:1;min-width:260px">
+          <h3 id="aiBand" style="font-size:18px"></h3>
+          <p class="text-muted" id="aiConf" style="font-size:13px;margin-bottom:14px"></p>
+          <div class="cat-bars" id="aiSignals"></div>
+        </div>
+      </div>
+      <h3 class="mt-4 mb-2" style="font-size:16px">Most AI-sounding sentences</h3>
+      <div id="aiSentences"></div>
+      <div class="disclaimer" id="aiDisclaimer"></div>
+    </div>
+
+    <!-- SENTENCE HEATMAP RESULT -->
+    <div class="result-panel" id="resHeat">
+      <h2 style="font-size:20px;margin-bottom:18px">🔥 Sentence Heatmap <span id="heatBand" class="badge" style="font-size:14px"></span></h2>
+      <div class="chips mb-3" id="heatStats"></div>
+      <p class="text-muted" style="font-size:13.5px;margin-bottom:14px">Every sentence colored by how AI-typical it <i>looks</i> —
+        <span style="color:#7bf1a8">green = natural</span>, <span style="color:#ffd166">amber = machine-flavored</span>,
+        <span style="color:#ff6b81">red = personalize this first</span>. Hover/tap the cues for the suggested fix.</p>
+      <div id="heatList" style="display:grid;gap:10px"></div>
+      <h3 class="mt-4 mb-2" style="font-size:16px">✨ Humanizer <span class="text-muted" style="font-size:13px">(suggestions applied — edit freely, then re-scan)</span></h3>
+      <textarea id="heatEdit" class="input" rows="10" spellcheck="false"
+        style="font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13.5px;line-height:1.55"></textarea>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:10px">
+        <button class="btn btn-ghost btn-sm" id="heatCopy">📋 Copy humanized text</button>
+        <button class="btn btn-ghost btn-sm" id="heatRescan">🔁 Re-scan my edits</button>
+        <span class="text-muted" style="font-size:13px" id="heatMsg"></span>
+      </div>
+      <div class="disclaimer" id="heatNote"></div>
+    </div>
+
+    <!-- COVER LETTER -->
+    <div class="result-panel" id="resCL">
+      <h2 style="font-size:20px;margin-bottom:14px">✉️ Cover Letter Generator <span id="clMetaChip" class="badge quality" style="font-size:14px"></span></h2>
+      <p class="text-muted" style="font-size:13.5px;margin-bottom:14px">Built strictly from facts found in <b>your</b> resume + the JD you paste. Nothing is invented — what the engine can't know appears as [brackets], each with a fill-checklist note. Fill them truthfully, then copy or download.</p>
+      <div id="clInputWrap">
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;margin-bottom:10px">
+          <input class="input" id="clName" placeholder="Your name (optional)">
+          <input class="input" id="clCompany" placeholder="Company (optional)">
+          <input class="input" id="clRole" placeholder="Role title (optional)">
+        </div>
+        <textarea id="clJD" class="input" rows="6" placeholder="Paste the FULL job description here (recommended — the letter tailors itself to it)…"></textarea>
+        <div style="display:flex;gap:10px;margin-top:10px;align-items:center;flex-wrap:wrap">
+          <button class="btn btn-primary" id="btnCLRun">✨ Generate my letter</button>
+          <button class="btn btn-ghost btn-sm" id="btnCLUseJD">⤵ Use the JD from “Match a Job”</button>
+          <span class="text-muted" id="clErr" style="font-size:12.5px"></span>
+        </div>
+      </div>
+      <div id="clOut" class="hidden">
+        <div class="chips mb-3" id="clStats"></div>
+        <textarea id="clEdit" class="input" rows="16" spellcheck="false"
+          style="font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13.5px;line-height:1.6"></textarea>
+        <h3 class="mt-4 mb-2" style="font-size:16px">✅ Fill-checklist <span class="text-muted" style="font-size:13px">(replace every bracket with the truth — or delete it)</span></h3>
+        <div id="clChecklist" style="display:grid;gap:8px"></div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:14px">
+          <button class="btn btn-primary btn-sm" id="clCopy">📋 Copy letter</button>
+          <button class="btn btn-ghost btn-sm" id="clDl">⬇ Download .txt</button>
+          <button class="btn btn-ghost btn-sm" id="clAgain">↩ Tweak inputs</button>
+          <span class="text-muted" style="font-size:13px" id="clMsg"></span>
+        </div>
+        <div class="disclaimer" id="clNote"></div>
+      </div>
+    </div>
+
+    <!-- ATS TEMPLATES -->
+    <div class="result-panel" id="resATS">
+      <h2 style="font-size:20px;margin-bottom:14px">📄 ATS Resume Templates <span id="atsMetaChip" class="badge quality" style="font-size:14px"></span></h2>
+      <p class="text-muted" style="font-size:13.5px;margin-bottom:14px">Recruiters' ATS software chokes on columns, tables, text boxes and graphics. These layouts are single-column with standard headings — <b>your content is rearranged, never invented</b>. Every render is re-parsed by the engine to prove a machine can read it.</p>
+      <div id="atsPick">
+        <div id="atsCards" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px"></div>
+        <div style="display:flex;gap:10px;margin-top:12px;align-items:center;flex-wrap:wrap">
+          <button class="btn btn-primary" id="btnATSRun">🧩 Apply template</button>
+          <span class="text-muted" id="atsErr" style="font-size:12.5px"></span>
+        </div>
+      </div>
+      <div id="atsOut" class="hidden">
+        <div class="chips mb-3" id="atsStats"></div>
+        <div class="card" id="atsVerif" style="padding:12px 16px;font-size:13.5px;margin-bottom:12px"></div>
+        <textarea id="atsEdit" class="input" rows="18" spellcheck="false"
+          style="font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px;line-height:1.55"></textarea>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:12px">
+          <button class="btn btn-primary btn-sm" id="atsCopy">📋 Copy</button>
+          <button class="btn btn-ghost btn-sm" id="atsDocx">⬇ DOCX</button>
+          <button class="btn btn-ghost btn-sm" id="atsPdf">⬇ PDF</button>
+          <button class="btn btn-ghost btn-sm" id="atsAgain">↩ Pick another template</button>
+          <span class="text-muted" style="font-size:13px" id="atsMsg"></span>
+        </div>
+        <p class="text-muted" style="font-size:12px;margin-top:6px">⬇ DOCX/PDF contain the generated layout — if you edit the text above, use Copy (or re-apply the template) so your edits are included.</p>
+        <div class="disclaimer" id="atsNote"></div>
+      </div>
+    </div>
+
+    <!-- FIX RESULT -->
+    <div class="result-panel" id="resFix">
+      <h2 style="font-size:20px;margin-bottom:18px">🛠️ Fixed Resume <span class="badge quality" id="fixCount"></span></h2>
+      <div id="fixDelta"></div>
+      <div style="display:flex;gap:12px;flex-wrap:wrap" class="mb-2">
+        <a class="btn btn-primary" id="dlDocx" href="#">⬇ Download DOCX</a>
+        <a class="btn btn-ghost" id="dlPdf" href="#">⬇ Download PDF</a>
+      </div>
+      <p class="text-muted" id="fixAdded" style="font-size:13.5px"></p>
+      <div class="chips mb-3" id="fixSummary"></div>
+      <h3 class="mb-2" style="font-size:16px">✨ Your corrected resume <span class="text-muted" style="font-size:13px">(fully editable — tweak anything, then re-score)</span></h3>
+      <textarea id="fixEdit" class="input" rows="12" spellcheck="false"
+        style="font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13.5px;line-height:1.55"></textarea>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:10px">
+        <button class="btn btn-ghost btn-sm" id="fixCopy">📋 Copy all</button>
+        <button class="btn btn-ghost btn-sm" id="fixRescore">📊 Re-score my edits</button>
+        <span class="text-muted" style="font-size:13px" id="fixEditMsg"></span>
+      </div>
+      <h3 class="mt-4 mb-2" style="font-size:16px">What changed <span class="text-muted" style="font-size:13px">(before → after)</span></h3>
+      <div id="fixList"></div>
+      <div class="disclaimer" id="fixNote"></div>
+    </div>
+
+    <!-- CAREERS RESULT -->
+    <div class="result-panel" id="resCareer">
+      <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:18px">
+        <h2 style="font-size:20px;margin:0">🧭 Career-Field Fit</h2>
+        <a class="btn btn-ghost btn-sm" id="btnInterview" href="#" style="margin-left:auto">🎤 Practice interview for these roles →</a>
+      </div>
+      <div class="split-2">
+        <div>
+          <div id="fieldCards"></div>
+        </div>
+        <div class="card" style="padding:18px">
+          <canvas id="radar" class="chart" data-height="330" height="330"></canvas>
+          <p class="text-muted mt-2" style="font-size:13px" id="skillCount"></p>
+          <div class="chips mt-2" id="skillChips"></div>
+        </div>
+      </div>
+      <h3 class="mt-4 mb-2" style="font-size:16px">Matched job listings <span class="text-muted" id="jobCount" style="font-size:13px"></span></h3>
+      <div id="jobList" style="display:grid;gap:10px"></div>
+    </div>
+
+    <!-- JD MATCH RESULT -->
+    <div class="result-panel" id="resJD">
+      <h2 style="font-size:20px;margin-bottom:18px">🎯 Job-Description Match <span id="jdBandChip" class="badge" style="font-size:14px"></span></h2>
+      <div id="jdInputWrap">
+        <textarea id="jdText" class="input" rows="7" placeholder="Paste the FULL job description here — title, responsibilities, required skills. The more complete it is, the sharper the match."></textarea>
+        <div style="display:flex;gap:10px;margin-top:10px;align-items:center;flex-wrap:wrap">
+          <button class="btn btn-primary" id="btnJDRun">🔍 Analyze match</button>
+          <span class="text-muted" style="font-size:12.5px">Your uploaded resume is matched against this posting — nothing is sent anywhere except this server.</span>
+        </div>
+      </div>
+      <div id="jdOut" class="hidden">
+        <div class="result-head">
+          <div class="gauge-wrap">
+            <canvas id="jdGauge" data-height="150" height="150"></canvas>
+            <div class="gval"><b id="jdScore">–</b><small>JD Match</small></div>
+          </div>
+          <div class="cat-bars" id="jdBars"></div>
+        </div>
+        <p class="text-muted" style="font-size:13.5px;margin-bottom:14px" id="jdSeniority"></p>
+        <div class="grid-2">
+          <div class="card" style="padding:16px">
+            <b style="font-size:14px">✅ You match <span id="jdMatchedN"></span> required skills</b>
+            <div class="chips mt-2" id="jdMatched"></div>
+          </div>
+          <div class="card" style="padding:16px">
+            <b style="font-size:14px">❌ Missing from your resume <span id="jdMissingN"></span></b>
+            <div class="chips mt-2" id="jdMissing"></div>
+          </div>
+        </div>
+        <div class="card mt-3" style="padding:16px" id="jdKwWrap">
+          <b style="font-size:14px">🔑 JD keywords your resume doesn't use</b>
+          <div class="chips mt-2" id="jdKeywords"></div>
+        </div>
+        <div class="card mt-3" style="padding:18px;background:rgba(123,241,168,.06);border-color:rgba(123,241,168,.25)">
+          <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+            <b style="font-size:14.5px">✍️ Tailored summary for this job</b>
+            <button class="btn btn-ghost btn-sm" id="jdCopy" style="margin-left:auto">Copy</button>
+          </div>
+          <textarea id="jdSummary" class="input" rows="4" style="margin-top:8px;font-size:15px;line-height:1.55"
+              title="Fully editable — rewrite it in your own voice before using it"></textarea>
+          <div id="jdWeave" style="display:grid;gap:8px;margin-top:10px"></div>
+          <p class="text-muted" style="font-size:12.5px;margin-top:10px">⚖️ <span id="jdHonesty"></span></p>
+        </div>
+        <button class="btn btn-ghost btn-sm mt-3" id="jdAgain">↩ Analyze another job post</button>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script>
+let uploadId = null;
+
+const dz = document.getElementById("dz");
+const fi = document.getElementById("fileInput");
+const dzBody = document.getElementById("dzBody");
+
+/* dropzone body states — the <input> lives OUTSIDE #dz now, so these
+   rewrites can never kill the picker's wiring (the old "dead dropzone" bug) */
+const DZ_IDLE = '<div class="dz-icon">📄</div><h3 data-i18n="dz.title">Drop your resume here, or click to browse</h3><p data-i18n="dz.sub">PDF · DOCX · TXT — max 256 MB · processed on this server, never shared</p>';
+function dzState(state, name) {
+  dzBody.innerHTML =
+    state === "busy" ? '<div class="dz-icon">⏳</div><h3>Extracting text…</h3><p>' + escapeH(name || "") + "</p>"
+    : state === "done" ? '<div class="dz-icon">✅</div><h3>' + escapeH(name || "Resume loaded") + '</h3><p>Click to replace it, or pick an engine below ↓</p>'
+    : DZ_IDLE;
+  if (state === "idle" && window.TL_I18N) TL_I18N.apply(localStorage.getItem("tl-lang") || "en");
+}
+
+dz.addEventListener("click", () => fi.click());
+["dragover", "dragleave", "drop"].forEach(ev => dz.addEventListener(ev, e => {
+  e.preventDefault();
+  dz.classList.toggle("drag", ev === "dragover");
+  if (ev === "drop" && e.dataTransfer.files.length) upload(e.dataTransfer.files[0]);
+}));
+fi.addEventListener("change", () => fi.files[0] && upload(fi.files[0]));
+
+/* pasted-text path — uploaded as a .txt blob through the same pipeline */
+document.getElementById("btnPaste").addEventListener("click", () => {
+  const t = document.getElementById("pasteText").value.trim();
+  const err = document.getElementById("pasteErr");
+  if (t.split(/\s+/).filter(Boolean).length < 30) {
+    err.textContent = "That's very short — paste your full resume text (30+ words) for a meaningful score.";
+    return;
+  }
+  err.textContent = "";
+  upload(new Blob([t], { type: "text/plain" }), "pasted-resume.txt");
+});
+
+async function upload(file, forcedName) {
+  if (forcedName) { try { file = new File([file], forcedName, { type: file.type }); } catch { /* older browsers: Blob without name is fine */ } }
+  const fd = new FormData();
+  fd.append("file", file, forcedName || file.name || "resume.txt"); fd.append("kind", "resume");
+  dzState("busy", forcedName || file.name);
+  const data = await TL.api("/api/upload", { method: "POST", body: fd });
+  if (!data.ok) {
+    TL.toast(data.error, "error");
+    dzState("idle");
+    return;
+  }
+  uploadId = data.upload_id;
+  dzState("done", data.filename);
+  document.getElementById("fileChip").innerHTML =
+    `<div class="file-chip"><div class="doc">✅</div><div><b>${data.filename}</b>
+     <span>${data.word_count} words extracted</span></div>
+     <button class="x" onclick="resetAll()" title="remove">✕</button></div>`;
+  ["btnCheck", "btnAI", "btnFix", "btnCareer", "btnReport", "btnJD", "btnHeat", "btnCL", "btnATS"].forEach(id => document.getElementById(id).disabled = false);
+  TL.toast("Resume parsed — pick an engine below ✨", "success");
+  document.getElementById("fileChip").insertAdjacentHTML("afterend",
+    `<p class="text-muted mt-2" style="font-size:13px" id="uploadPreview">“${data.preview}…”</p>`);
+}
+
+function resetAll() {
+  uploadId = null; fi.value = "";
+  document.getElementById("fileChip").innerHTML = "";
+  const pv = document.getElementById("uploadPreview"); if (pv) pv.remove();
+  document.querySelectorAll(".result-panel").forEach(p => p.classList.remove("show"));
+  ["btnCheck", "btnAI", "btnFix", "btnCareer", "btnReport", "btnJD", "btnHeat", "btnCL", "btnATS"].forEach(id => document.getElementById(id).disabled = true);
+  dzState("idle");
+}
+window.resetAll = resetAll;
+
+function show(id) {
+  document.querySelectorAll(".result-panel").forEach(p => p.classList.remove("show"));
+  document.getElementById(id).classList.add("show");
+  document.getElementById(id).scrollIntoView({ behavior: "smooth", block: "start" });
+}
+async function run(endpoint, label) {
+  const data = await TL.api(endpoint, { method: "POST", body: JSON.stringify({ upload_id: uploadId }) });
+  if (!data.ok) { TL.toast(data.error, "error"); return null; }
+  return data;
+}
+function busy(btn, on) { btn.disabled = on; btn.style.opacity = on ? .6 : 1; }
+
+const SEV = { high: "🔴", medium: "🟡", low: "⚪" };
+
+document.getElementById("btnCheck").addEventListener("click", async (e) => {
+  const TLB = e.currentTarget;
+  busy(TLB, true);
+  const d = await run("/api/resume/check");
+  busy(TLB, false);
+  if (!d) return;
+  document.getElementById("qualityScore").textContent = d.score;
+  document.getElementById("gradeChip").textContent = "Grade " + d.grade;
+  TL.gauge(document.getElementById("qualityGauge"), d.score, { color: d.score >= 85 ? "#7bf1a8" : d.score >= 65 ? "#22e0ff" : d.score >= 45 ? "#ffc86b" : "#ff6b81" });
+  document.getElementById("catBars").innerHTML = Object.entries(d.categories).map(([k, v]) =>
+    `<div class="cat-bar"><div class="row"><span>${k}</span><span>${v.score}/${v.max}</span></div>
+     <div class="bar ${v.score / v.max < .5 ? "danger" : ""}"><i data-w="${100 * v.score / v.max}"></i></div></div>`).join("");
+  TL.animateBars(document.getElementById("catBars"));
+  document.getElementById("checkStats").innerHTML =
+    `<div class="card" style="padding:16px"><b>${d.stats.words}</b> words · <b>${d.stats.bullets}</b> bullets · ~<b>${d.stats.pages_est}</b> page(s)</div>
+     <div class="card" style="padding:16px"><b>${d.stats.quantified_pct}%</b> of bullets quantified · sections: ${d.sections_found.join(", ") || "none detected"}</div>`;
+  document.getElementById("issueCount").textContent = `(${d.issues.length})`;
+  document.getElementById("issueList").innerHTML = d.issues.length ? d.issues.map(i =>
+    `<div class="issue"><div class="sev ${i.severity}">${SEV[i.severity]}</div>
+     <div><b>${i.message}</b><p>${i.suggestion}</p>${i.excerpt ? `<span class="ex">${i.excerpt}</span>` : ""}</div></div>`).join("")
+    : '<div class="card" style="padding:16px">✨ No issues — exceptional resume.</div>';
+  show("resCheck");
+});
+
+document.getElementById("btnAI").addEventListener("click", async (e) => {
+  const TLB = e.currentTarget;
+  busy(TLB, true);
+  const d = await run("/api/resume/ai");
+  busy(TLB, false);
+  if (!d) return;
+  document.getElementById("aiScore").textContent = d.ai_probability + "%";
+  TL.gauge(document.getElementById("aiGauge"), d.ai_probability, {});
+  const bandEl = document.getElementById("aiBand");
+  bandEl.textContent = d.band;
+  bandEl.className = d.tone === "danger" ? "pill-danger" : d.tone === "warn" ? "pill-warn" : d.tone === "good" ? "pill-good" : "";
+  document.getElementById("aiConf").textContent = `Confidence: ${d.confidence} · ${d.stats.words} words · ${d.stats.sentences} sentences · avg ${d.stats.avg_sentence_len} w/sentence`;
+  document.getElementById("aiSignals").innerHTML = d.signals.map(s =>
+    `<div class="cat-bar"><div class="row"><span title="${s.detail}">${s.name} ⓘ</span><span>${s.score}</span></div>
+     <div class="bar ${s.score > 55 ? "danger" : ""}"><i data-w="${s.score}"></i></div>
+     <p class="text-muted" style="font-size:12px;margin-top:3px">${s.detail} <span class="mono" style="font-size:11px">${s.value}</span></p></div>`).join("");
+  TL.animateBars(document.getElementById("aiSignals"));
+  document.getElementById("aiSentences").innerHTML = d.flagged_sentences.length ? d.flagged_sentences.map(f =>
+    `<div class="hl-sentence"><div class="meta"><b>${f.score}% AI-ish</b><span>${f.reason}</span></div>“${f.sentence}”</div>`).join("")
+    : '<div class="card" style="padding:16px">No strongly AI-patterned sentences. 🎉</div>';
+  document.getElementById("aiDisclaimer").textContent = "⚠️ " + d.disclaimer;
+  show("resAI");
+});
+
+document.getElementById("btnRegen").addEventListener("click", () => document.getElementById("btnFix").click());
+document.getElementById("btnFix").addEventListener("click", async (e) => {
+  const TLB = e.currentTarget;
+  busy(TLB, true);
+  const d = await run("/api/resume/fix");
+  busy(TLB, false);
+  if (!d) return;
+  document.getElementById("fixCount").textContent = d.change_count + " fixes";
+  document.getElementById("dlDocx").href = d.download_docx;
+  document.getElementById("dlPdf").href = d.download_pdf;
+  document.getElementById("fixAdded").textContent = d.sections_added.length
+    ? "⚠️ Missing sections scaffolded with templates: " + d.sections_added.join(", ") : "";
+
+  // grouped summary chips
+  const counts = {};
+  d.changes.forEach(c => counts[c.type] = (counts[c.type] || 0) + 1);
+  const LABELS = { rewrite: "✍️ bullet rewrites", mechanics: "🔧 mechanics fixes", punctuation: "· punctuation", section: "➕ sections scaffolded" };
+  document.getElementById("fixSummary").innerHTML =
+    Object.entries(counts).map(([k, v]) => `<span class="chip">${LABELS[k] || k}: <b>${v}</b></span>`).join("");
+
+  // before → after score delta (server rescored the corrected text)
+  const fx = document.getElementById("fixDelta");
+  fx.innerHTML = (d.score_before && d.score_after)
+    ? `<div class="card" style="padding:18px 22px;margin-bottom:16px;display:flex;gap:22px;align-items:center;flex-wrap:wrap;background:linear-gradient(120deg,rgba(123,241,168,.08),rgba(34,224,255,.06));border-color:rgba(123,241,168,.3)">
+       <div style="font-size:15px">📊 Resume Score after fixing</div>
+       <div style="font-size:26px;font-weight:800"><span class="text-muted" style="font-weight:500;text-decoration:line-through">${d.score_before.score}</span>
+       &nbsp;→&nbsp;<span class="text-grad">${d.score_after.score}/100</span>
+       ${d.score_after.score > d.score_before.score ? `&nbsp;<span class="badge quality" style="font-size:13px">+${d.score_after.score - d.score_before.score} improvement</span>` : ""}</div>
+       <div class="text-muted" style="font-size:12.5px;margin-left:auto">Grade ${d.score_before.grade} → Grade ${d.score_after.grade}</div></div>`
+    : (d.score_after ? `<div class="card" style="padding:14px 22px;margin-bottom:16px;font-size:14.5px;background:rgba(123,241,168,.06);border-color:rgba(123,241,168,.25)">📊 Score after fixing: <b class="text-grad">${d.score_after.score}/100 (Grade ${d.score_after.grade})</b> <span class="text-muted">— original text was too short to score, so no before-comparison</span></div>` : "");
+
+  const ICONS = { rewrite: "✍️ rewrite", mechanics: "🔧 mechanics", punctuation: "· punctuation", section: "➕ section" };
+  document.getElementById("fixList").innerHTML = d.changes.length ? d.changes.map(c =>
+    `<div class="diff"><span class="kind">${ICONS[c.type] || c.type}</span>
+     <span class="before">${escapeH(c.before)}</span><span class="after">${escapeH(c.after)}</span></div>`).join("")
+    : '<div class="card" style="padding:16px">Already clean — exported normalized files anyway. ✨</div>';
+
+  document.getElementById("fixEdit").value = d.corrected_text || d.corrected_preview || "";
+  document.getElementById("fixEditMsg").textContent = "";
+  document.getElementById("fixNote").textContent = "ℹ️ " + d.note;
+  show("resFix");
+});
+
+/* =============================================================
+   SENTENCE HEATMAP + HUMANIZER
+   ============================================================= */
+document.getElementById("btnHeat").addEventListener("click", async (e) => {
+  const TLB = e.currentTarget;
+  busy(TLB, true);
+  const d = await run("/api/resume/heatmap");
+  busy(TLB, false);
+  if (!d) return;
+  renderHeat(d, false);
+});
+document.getElementById("heatCopy").addEventListener("click", async () => {
+  const t = document.getElementById("heatEdit").value;
+  try { await navigator.clipboard.writeText(t); document.getElementById("heatMsg").textContent = "Copied ✅"; }
+  catch { document.getElementById("heatEdit").select(); document.execCommand("copy"); document.getElementById("heatMsg").textContent = "Copied ✅"; }
+});
+document.getElementById("heatRescan").addEventListener("click", async (e) => {
+  const TLB = e.currentTarget;
+  const t = document.getElementById("heatEdit").value.trim();
+  const msg = document.getElementById("heatMsg");
+  if (!t) { msg.textContent = "Nothing to scan."; return; }
+  busy(TLB, true); msg.textContent = "Scanning…";
+  const d = await TL.api("/api/resume/heatmap", { method: "POST", body: JSON.stringify({ text: t }) });
+  busy(TLB, false);
+  if (!d.ok) { msg.textContent = d.error || "Scan failed."; return; }
+  const oldAvg = parseFloat(document.getElementById("heatAvg").textContent);
+  renderHeat(d, true);
+  msg.textContent = d.avg < oldAvg ? `Nice — down to ${d.avg} (was ${oldAvg}) 🎉` : `Now ${d.avg} — try trimming the red lines.`;
+});
+function renderHeat(d, rescan) {
+  const band = document.getElementById("heatBand");
+  band.textContent = d.band;
+  band.className = "badge " + (d.tone === "danger" ? "risk" : d.tone === "warn" ? "warn" : "good");
+  document.getElementById("heatStats").innerHTML =
+    `<span class="chip">Avg AI-look: <b id="heatAvg">${d.avg}</b></span>
+     <span class="chip"><b>${d.stats.sentences}</b> sentences</span>
+     <span class="chip"><b>${d.stats.flagged}</b> flagged</span>
+     <span class="chip"><b>${d.stats.clean_pct}%</b> clean</span>
+     <span class="chip">${d.applied_count} auto-fixes applied</span>`;
+  const changeByBefore = {};
+  d.changes.forEach(c => { if (c.applied && !changeByBefore[c.before]) changeByBefore[c.before] = c; });
+  document.getElementById("heatList").innerHTML = d.sentences.map(e => {
+    const col = e.tone === "high" ? "255,107,129" : e.tone === "mid" ? "255,209,102" : "123,241,168";
+    const alpha = e.tone === "high" ? 0.28 : e.tone === "mid" ? 0.18 : 0.07;
+    const sug = changeByBefore[e.text];
+    return `<div style="padding:10px 14px;border-left:3px solid rgba(${col},.8);background:rgba(${col},${alpha});border-radius:10px">
+      <div style="font-size:14px;line-height:1.55">${escapeH(e.text)} <span class="text-muted" style="font-size:12px">· ${e.score}</span></div>
+      ${e.cues.length ? `<div class="chips mt-2">${e.cues.map(c => `<span class="chip" style="font-size:11.5px" title="${escapeH(c.fix)}">⚑ ${escapeH(c.cue)} → ${escapeH(c.fix)}</span>`).join("")}</div>` : ""}
+      ${sug ? `<div style="font-size:13px;margin-top:6px;color:var(--green)">↳ Suggestion applied below: “${escapeH(sug.after.slice(0, 120))}${sug.after.length > 120 ? "…" : ""}”</div>` : ""}
+    </div>`;
+  }).join("");
+  document.getElementById("heatEdit").value = d.humanized_text;
+  document.getElementById("heatNote").textContent = "⚖️ " + d.honesty_note;
+  document.getElementById("heatMsg").textContent = "";
+  if (!rescan) show("resHeat");
+}
+
+/* editable corrected resume — copy + live re-score of the user's own edits */
+document.getElementById("fixCopy").addEventListener("click", async () => {
+  const t = document.getElementById("fixEdit").value;
+  try { await navigator.clipboard.writeText(t); document.getElementById("fixEditMsg").textContent = "Copied ✅"; }
+  catch { document.getElementById("fixEdit").select(); document.execCommand("copy"); document.getElementById("fixEditMsg").textContent = "Copied ✅"; }
+});
+document.getElementById("fixRescore").addEventListener("click", async (e) => {
+  const TLB = e.currentTarget;
+  const t = document.getElementById("fixEdit").value.trim();
+  const msg = document.getElementById("fixEditMsg");
+  if (t.split(/\s+/).filter(Boolean).length < 30) { msg.textContent = "Too short to score meaningfully (30+ words)."; return; }
+  busy(TLB, true); msg.textContent = "Scoring…";
+  const d = await TL.api("/api/resume/check", { method: "POST", body: JSON.stringify({ text: t }) });
+  busy(TLB, false);
+  if (!d.ok) { msg.textContent = d.error || "Score failed."; return; }
+  msg.innerHTML = `Edited text scores <b class="text-grad">${d.score}/100</b> (Grade ${d.grade})`;
+});
+
+function formatPreview(text) {
+  const SECTION_RE = /^(SUMMARY|OBJECTIVE|PROFILE|EXPERIENCE|WORK EXPERIENCE|EDUCATION|SKILLS|TECHNICAL SKILLS|PROJECTS|CERTIFICATIONS|CERTIFICATES|LANGUAGES|ACHIEVEMENTS|AWARDS|INTERESTS|DECLARATION|REFERENCES)\s*:?$/i;
+  return escapeH(text).split("\n").map(line => {
+    const s = line.trim();
+    if (!s) return "<div style='height:8px'></div>";
+    if (SECTION_RE.test(s))
+      return `<div style="font-weight:800;letter-spacing:.14em;color:var(--cyan);font-size:12.5px;margin:14px 0 4px;border-bottom:1px solid rgba(34,224,255,.25);padding-bottom:3px">${s.toUpperCase()}</div>`;
+    if (s.startsWith("•") || s.startsWith("-") || s.startsWith("*") || s.startsWith("["))
+      return `<div style="padding-left:16px;margin:2px 0;font-size:13px;color:#cdd7ef">${line}</div>`;
+    if (s.length < 14 && /[A-Z]/.test(s))
+      return `<div style="font-size:16px;font-weight:800;margin-top:4px">${s}</div>`;
+    return `<div style="font-size:13px;color:#cdd7ef;margin:2px 0">${line}</div>`;
+  }).join("");
+}
+
+document.getElementById("btnCareer").addEventListener("click", async (e) => {
+  const TLB = e.currentTarget;
+  busy(TLB, true);
+  const d = await run("/api/careers");
+  busy(TLB, false);
+  if (!d) return;
+  document.getElementById("fieldCards").innerHTML = d.top_fields.length ? d.top_fields.map((f, i) =>
+    `<div class="card career-card ${i === 0 ? "card-glow" : ""}">
+     <div class="top"><h4>${i === 0 ? "🥇" : i === 1 ? "🥈" : "🥉"} ${f.field}</h4><span class="fit">${f.fit}%</span></div>
+     <p class="blurb">${f.blurb}</p>
+     <div class="chips">${f.matched_skills.slice(0, 7).map(s => `<span class="chip">${s}</span>`).join("")}
+     ${f.missing_skills.slice(0, 4).map(s => `<span class="chip miss">learn: ${s}</span>`).join("")}</div></div>`).join("")
+    : '<div class="card" style="padding:16px">Not enough recognizable skills — add a Skills section with concrete technologies.</div>';
+  if (d.radar.labels.length) TL.radarChart(document.getElementById("radar"), d.radar.labels, d.radar.values);
+  document.getElementById("skillCount").textContent = `${d.skill_count} skills detected in your resume`;
+  document.getElementById("skillChips").innerHTML = d.all_skills.map(s => `<span class="chip">${s}</span>`).join("");
+  document.getElementById("jobCount").textContent = `(${d.jobs.length})`;
+  document.getElementById("jobList").innerHTML = d.jobs.length ? d.jobs.map(j =>
+    `<div class="card job-card"><div>
+       <h4>${j.title}${j.source === "adzuna" ? '<span class="src-badge">live</span>' : ""}</h4>
+       <div class="co">${j.company} · ${j.location}${j.salary ? ' · <span class="sal">' + j.salary + "</span>" : ""}</div>
+       ${j.match_skills.length ? `<div class="chips mt-2">${j.match_skills.map(s => `<span class="chip">${s}</span>`).join("")}</div>` : ""}
+     </div><a class="btn btn-ghost btn-sm apply" href="${j.url}" target="_blank" rel="noopener">Apply ↗</a></div>`).join("")
+    : '<div class="card" style="padding:16px">No matching postings right now — check back soon.</div>';
+  show("resCareer");
+  const iv = document.getElementById("btnInterview");
+  if (iv && uploadId) iv.href = "/tools/interview?u=" + encodeURIComponent(uploadId);
+});
+
+document.getElementById("btnReport").addEventListener("click", async (e) => {
+  const TLB = e.currentTarget;
+  busy(TLB, true);
+  TL.toast("Building your PDF report…", "info", 2500);
+  const d = await run("/api/report");
+  busy(TLB, false);
+  if (!d) return;
+  window.open(d.url, "_blank");
+  TL.toast("Report ready — check your downloads 📑", "success");
+});
+
+/* ---------------- JD MATCH ---------------- */
+document.getElementById("btnJD").addEventListener("click", () => {
+  show("resJD");
+  document.getElementById("jdInputWrap").classList.remove("hidden");
+  document.getElementById("jdOut").classList.add("hidden");
+  document.getElementById("jdText").focus();
+});
+document.getElementById("jdAgain").addEventListener("click", () => {
+  document.getElementById("jdOut").classList.add("hidden");
+  document.getElementById("jdInputWrap").classList.remove("hidden");
+});
+document.getElementById("jdCopy").addEventListener("click", async (e) => {
+  const TLB = e.currentTarget;
+  try { await navigator.clipboard.writeText(document.getElementById("jdSummary").value);
+        e.target.textContent = "Copied ✔"; setTimeout(() => e.target.textContent = "Copy", 1800); }
+  catch { TL.toast("Select & copy manually", "info"); }
+});
+document.getElementById("btnJDRun").addEventListener("click", async (e) => {
+  const TLB = e.currentTarget;
+  const jd = document.getElementById("jdText").value.trim();
+  if (jd.split(/\s+/).length < 25) { TL.toast("Paste the full job description (25+ words).", "error"); return; }
+  busy(TLB, true);
+  let d = null;
+  try {
+    d = await TL.api("/api/jd/match", { method: "POST",
+      body: JSON.stringify({ upload_id: uploadId, jd }) });
+  } catch (err) { TL.toast(err.message || "Couldn't analyze.", "error"); }
+  busy(TLB, false);
+  if (!d || !d.ok) return;
+  renderJD(d);
+});
+
+function renderJD(d) {
+  document.getElementById("jdInputWrap").classList.add("hidden");
+  document.getElementById("jdOut").classList.remove("hidden");
+  const col = d.score >= 78 ? "#7bf1a8" : d.score >= 58 ? "#22e0ff" : d.score >= 38 ? "#ffc86b" : "#ff6b81";
+  TL.gauge(document.getElementById("jdGauge"), d.score, { color: col });
+  document.getElementById("jdScore").textContent = d.score;
+  const chip = document.getElementById("jdBandChip");
+  chip.textContent = d.band; chip.className = "badge " + d.color;
+  const LBL = { skill_coverage: "Skill coverage", keyword_coverage: "Keyword coverage",
+                field_alignment: "Field alignment", seniority: "Seniority" };
+  document.getElementById("jdBars").innerHTML = Object.keys(d.weights).map(k => {
+    const pct = Math.round((d.parts[k] ?? 0) * 100);
+    return `<div class="cat-bar"><div class="row"><span>${LBL[k]}</span><span>${pct}%</span></div>
+      <div class="bar ${pct < 50 ? "danger" : ""}"><i data-w="${pct}"></i></div></div>`;
+  }).join("");
+  if (TL.animateBars) TL.animateBars(document.getElementById("jdBars"));
+  document.getElementById("jdSeniority").textContent = "🎓 " + d.seniority_note;
+  document.getElementById("jdMatchedN").textContent = `(${d.matched_skills.length})`;
+  document.getElementById("jdMatched").innerHTML = d.matched_skills.map(s => `<span class="chip">${s}</span>`).join("")
+    || '<span class="text-muted" style="font-size:13px">none detected</span>';
+  document.getElementById("jdMissingN").textContent = `(${d.missing_skills.length})`;
+  document.getElementById("jdMissing").innerHTML = d.missing_skills.map(s => `<span class="chip miss">${s}</span>`).join("")
+    || '<span class="text-muted" style="font-size:13px">nothing missing 🎉</span>';
+  document.getElementById("jdKwWrap").style.display = d.keywords_missing.length ? "" : "none";
+  document.getElementById("jdKeywords").innerHTML = d.keywords_missing.map(k => `<span class="chip miss">${k}</span>`).join("");
+  document.getElementById("jdSummary").value = d.tailor.summary_suggestion;
+  document.getElementById("jdWeave").innerHTML = d.tailor.weave.map(w =>
+    `<div class="diff" style="font-size:13.5px"><span class="kind">${w.kind === "strengthen" ? "💪 strengthen" : "⚠️ add-if-true"}</span>
+     <span>${w.tip}</span></div>`).join("");
+  document.getElementById("jdHonesty").textContent = d.tailor.honesty_note;
+  show("resJD");
+  document.getElementById("resJD").scrollIntoView({ behavior: "smooth", block: "start" });
+}
+
+/* ---------------- COVER LETTER ---------------- */
+document.getElementById("btnCL").addEventListener("click", () => {
+  const clJD = document.getElementById("clJD");
+  if (!clJD.value.trim()) {
+    const jd = document.getElementById("jdText").value.trim();
+    if (jd) clJD.value = jd;  // convenience: reuse the JD already pasted in Match a Job
+  }
+  show("resCL");
+  document.getElementById("clInputWrap").classList.remove("hidden");
+  document.getElementById("clOut").classList.add("hidden");
+  document.getElementById("clErr").textContent = "";
+});
+document.getElementById("btnCLUseJD").addEventListener("click", () => {
+  const jd = document.getElementById("jdText").value.trim();
+  document.getElementById("clErr").textContent = jd
+    ? "JD pulled in ✔" : "No JD pasted in “Match a Job” yet — paste it there or here.";
+  if (jd) document.getElementById("clJD").value = jd;
+});
+document.getElementById("clAgain").addEventListener("click", () => {
+  document.getElementById("clOut").classList.add("hidden");
+  document.getElementById("clInputWrap").classList.remove("hidden");
+});
+document.getElementById("btnCLRun").addEventListener("click", async (e) => {
+  const TLB = e.currentTarget;
+  const err = document.getElementById("clErr");
+  err.textContent = "";
+  busy(TLB, true);
+  let d = null;
+  try {
+    d = await TL.api("/api/resume/coverletter", { method: "POST", body: JSON.stringify({
+      upload_id: uploadId,
+      jd: document.getElementById("clJD").value.trim(),
+      name: document.getElementById("clName").value.trim(),
+      company: document.getElementById("clCompany").value.trim(),
+      role: document.getElementById("clRole").value.trim(),
+    })});
+  } catch (ex) { err.textContent = ex.message || "Couldn't generate — try again."; }
+  busy(TLB, false);
+  if (!d || !d.ok) return;
+  renderCL(d);
+});
+function renderCL(d) {
+  document.getElementById("clInputWrap").classList.add("hidden");
+  document.getElementById("clOut").classList.remove("hidden");
+  const chip = document.getElementById("clMetaChip");
+  chip.textContent = d.meta.jd_used ? "tailored to your JD" : "general — paste a JD to tailor";
+  chip.className = "badge " + (d.meta.jd_used ? "quality" : "warn");
+  document.getElementById("clStats").innerHTML =
+    `<span class="chip">${d.stats.words} words</span>
+     <span class="chip"><b>${d.stats.facts_used}</b> real facts pulled from your resume</span>
+     <span class="chip"><b>${d.stats.skills_referenced}</b> skills referenced</span>
+     <span class="chip">${d.stats.placeholders} bracket${d.stats.placeholders === 1 ? "" : "s"} to fill</span>`;
+  document.getElementById("clEdit").value = d.letter;
+  document.getElementById("clChecklist").innerHTML = d.checklist.length
+    ? d.checklist.map(c => `<div class="diff" style="font-size:13.5px"><span class="kind">${escapeH(c.placeholder)}</span><span>${escapeH(c.why)}</span></div>`).join("")
+    : '<div class="card" style="padding:14px">No brackets left — every line is grounded in your resume. ✨</div>';
+  document.getElementById("clNote").textContent = "⚖️ " + d.honesty_note;
+  document.getElementById("clMsg").textContent = "";
+  document.getElementById("resCL").scrollIntoView({ behavior: "smooth", block: "start" });
+}
+document.getElementById("clCopy").addEventListener("click", async (e) => {
+  const TLB = e.currentTarget;
+  const t = document.getElementById("clEdit").value;
+  try { await navigator.clipboard.writeText(t); document.getElementById("clMsg").textContent = "Copied ✅"; }
+  catch { document.getElementById("clEdit").select(); document.execCommand("copy"); document.getElementById("clMsg").textContent = "Copied ✅"; }
+});
+document.getElementById("clDl").addEventListener("click", () => {
+  const blob = new Blob([document.getElementById("clEdit").value], { type: "text/plain;charset=utf-8" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "TruthLens-Cover-Letter.txt";
+  document.body.appendChild(a); a.click(); a.remove();
+  URL.revokeObjectURL(a.href);
+  document.getElementById("clMsg").textContent = "Downloaded ⬇";
+});
+
+/* ---------------- ATS TEMPLATES ---------------- */
+const ATS_TEMPLATES = [
+  { id: "classic", name: "Classic ATS", hint: "Summary → Experience → Education → Skills",
+    blurb: "The safe default — single column, standard headings. Parses in every ATS we could test against." },
+  { id: "technical", name: "Technical / Engineering", hint: "Summary → Skills first → Experience",
+    blurb: "Skills-first layout for engineering & data roles — the stack lands before the story." },
+  { id: "fresher", name: "Fresher / Graduate", hint: "Summary → Education first → Skills → Projects",
+    blurb: "Education-first for students and fresh graduates — degree, skills and projects lead." },
+  { id: "compact", name: "Compact One-Pager", hint: "Summary → Experience → Skills inline",
+    blurb: "Dense single-page layout for 8+ years of experience — skills inline, zero wasted lines." },
+];
+let atsTid = "classic";
+function renderAtsCards() {
+  document.getElementById("atsCards").innerHTML = ATS_TEMPLATES.map(t =>
+    `<div class="card ats-card" data-tid="${t.id}" style="padding:14px;cursor:pointer;border:${t.id === atsTid ? "2px solid var(--green,#7bf1a8)" : "1px solid var(--border,rgba(255,255,255,.09))"}">
+      <b style="font-size:14.5px">${t.name}</b>
+      <div class="text-muted" style="font-size:12px;margin:4px 0 6px">${t.hint}</div>
+      <div style="font-size:12.5px;line-height:1.45">${t.blurb}</div>
+    </div>`).join("");
+  document.querySelectorAll(".ats-card").forEach(c => c.addEventListener("click", () => {
+    atsTid = c.dataset.tid; renderAtsCards();
+  }));
+}
+document.getElementById("btnATS").addEventListener("click", () => {
+  show("resATS");
+  renderAtsCards();
+  document.getElementById("atsPick").classList.remove("hidden");
+  document.getElementById("atsOut").classList.add("hidden");
+  document.getElementById("atsErr").textContent = "";
+});
+document.getElementById("atsAgain").addEventListener("click", () => {
+  document.getElementById("atsOut").classList.add("hidden");
+  document.getElementById("atsPick").classList.remove("hidden");
+});
+document.getElementById("btnATSRun").addEventListener("click", async (e) => {
+  const TLB = e.currentTarget;
+  const err = document.getElementById("atsErr");
+  err.textContent = "";
+  busy(TLB, true);
+  let d = null;
+  try {
+    d = await TL.api("/api/resume/ats", { method: "POST",
+      body: JSON.stringify({ upload_id: uploadId, template: atsTid }) });
+  } catch (ex) { err.textContent = ex.message || "Couldn't build the template — try again."; }
+  busy(TLB, false);
+  if (!d || !d.ok) return;
+  renderATS(d);
+});
+function renderATS(d) {
+  document.getElementById("atsPick").classList.add("hidden");
+  document.getElementById("atsOut").classList.remove("hidden");
+  const chip = document.getElementById("atsMetaChip");
+  chip.textContent = d.template.name;
+  document.getElementById("atsStats").innerHTML =
+    `<span class="chip">${d.words} words</span>
+     <span class="chip">${d.contact_found.email ? "✅" : "⚠️ no"} email</span>
+     <span class="chip">${d.contact_found.phone ? "✅" : "⚠️ no"} phone</span>
+     <span class="chip">${d.contact_found.links} link(s)</span>
+     <span class="chip"><b>${d.sections_found.length}</b> sections detected</span>` +
+    (d.sections_added.length ? ` <span class="chip" style="border-color:#ffd16666">⚠️ scaffolded: ${d.sections_added.join(", ")} — fill truthfully</span>` : "");
+  const v = d.verification;
+  const ver = document.getElementById("atsVerif");
+  ver.style.background = v.core_ok ? "rgba(123,241,168,.07)" : "rgba(255,209,102,.08)";
+  ver.style.borderColor = v.core_ok ? "rgba(123,241,168,.3)" : "rgba(255,209,102,.35)";
+  ver.innerHTML = escapeH(v.message) +
+    ` <span class="chips" style="display:inline-flex;gap:6px;margin-left:8px">${v.reparsed_sections.map(s => `<span class="chip" style="font-size:11px">${s}</span>`).join("")}</span>`;
+  document.getElementById("atsEdit").value = d.rendered;
+  document.getElementById("atsNote").textContent = "⚖️ " + d.note + (d.fallback ? " " + d.fallback : "");
+  document.getElementById("atsDocx").dataset.url = d.download_docx || "";
+  document.getElementById("atsPdf").dataset.url = d.download_pdf || "";
+  document.getElementById("atsMsg").textContent = "";
+  document.getElementById("resATS").scrollIntoView({ behavior: "smooth", block: "start" });
+}
+document.getElementById("atsCopy").addEventListener("click", async () => {
+  const t = document.getElementById("atsEdit").value;
+  try { await navigator.clipboard.writeText(t); document.getElementById("atsMsg").textContent = "Copied ✅"; }
+  catch { document.getElementById("atsEdit").select(); document.execCommand("copy"); document.getElementById("atsMsg").textContent = "Copied ✅"; }
+});
+["atsDocx", "atsPdf"].forEach(id => document.getElementById(id).addEventListener("click", (e) => {
+  const url = e.currentTarget.dataset.url;
+  if (url) { window.open(url, "_blank"); document.getElementById("atsMsg").textContent = "Downloaded ⬇"; }
+}));
+
+function escapeH(s) { const d = document.createElement("div"); d.textContent = s; return d.innerHTML; }
+
+/* ---------------- deep links: #check #ai #fix #career #report #jd #heat #cl #ats ---------------- */
+/* ---------------- AI engine status chip (honest key state) ---------------- */
+(function aiStatus() {
+  const chip = document.getElementById("aiStatusChip");
+  async function go() {
+    try {
+      const s = await TL.api("/api/status");
+      if (!s.ok) throw new Error("status unavailable");
+      chip.textContent = "🧠 AI engines: LOCAL — " + (s.key_present ? "key set (unused) · " : "no API key needed · ")
+        + s.engines_online.length + "/11 online ✔";
+      chip.title = s.key_note;
+      chip.style.borderColor = "rgba(123,241,168,.4)";
+      chip.style.color = "#7bf1a8";
+    } catch {
+      chip.textContent = "🧠 AI engines: status check failed — reload or restart the server";
+      chip.style.borderColor = "rgba(255,107,129,.45)";
+      chip.style.color = "#ff6b81";
+    }
+  }
+  // main.js is deferred: TL exists by DOMContentLoaded, not necessarily at parse time
+  if (window.TL && TL.api) go();
+  else document.addEventListener("DOMContentLoaded", go);
+})();
+(function deepLink() {
+  const map = { check: "btnCheck", ai: "btnAI", fix: "btnFix", career: "btnCareer",
+                report: "btnReport", jd: "btnJD", heat: "btnHeat", cl: "btnCL", ats: "btnATS" };
+  const h = (location.hash || "").slice(1);
+  const b = map[h] && document.getElementById(map[h]);
+  if (!b) return;
+  setTimeout(() => {
+    b.scrollIntoView({ behavior: "smooth", block: "center" });
+    b.classList.add("flash-pulse");
+    setTimeout(() => b.classList.remove("flash-pulse"), 2700);
+    if (b.disabled) TL.toast("Upload your resume (or paste text) first — then this engine runs in one click.", "info", 5200);
+  }, 450);
+})();
+</script>
+{% endblock %}

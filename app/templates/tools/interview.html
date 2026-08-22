@@ -1,0 +1,263 @@
+{% extends "base.html" %}
+{% block title %}Interview Prep — TruthLens AI{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div class="container">
+    <span class="eyebrow">🎤 Interview Prep</span>
+    <h1>Practice answers. <span class="text-grad">Out loud.</span></h1>
+    <p>Personalized questions built from your resume — answer by voice or text and get scored
+       on structure, fillers, confidence, and STAR completeness. With a model answer every time.</p>
+  </div>
+</div>
+
+<section class="container" style="padding-bottom:80px">
+
+  <!-- SETUP -->
+  <div class="card panel" id="setupCard">
+    <div style="display:flex;gap:14px;flex-wrap:wrap;align-items:flex-end">
+      <div style="flex:2;min-width:240px">
+        <label style="display:block;font-size:13px;color:var(--muted);margin-bottom:7px;font-weight:600">Resume text</label>
+        <textarea id="resumeText" class="input" rows="4" placeholder="Paste your resume text — or open Resume Studio, upload the file, and click 🎤 Practice interview there."></textarea>
+        <div class="text-muted" style="font-size:12px;margin-top:4px" id="resumeMeta">No resume loaded.</div>
+      </div>
+      <div style="flex:1;min-width:200px">
+        <label style="display:block;font-size:13px;color:var(--muted);margin-bottom:7px;font-weight:600">Target field</label>
+        <select id="roleSelect" class="input"><option value="">Auto-detect from my resume</option></select>
+      </div>
+      <button class="btn btn-primary" id="btnGen">✨ Generate my questions</button>
+    </div>
+  </div>
+
+  <!-- QUESTION BOARD -->
+  <div class="card panel hidden" id="boardCard">
+    <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:16px">
+      <h2 style="font-size:20px;margin:0">Your question set</h2>
+      <span class="chip" id="boardField"></span>
+      <span style="margin-left:auto;font-size:13.5px" class="text-muted" id="boardProgress"></span>
+    </div>
+    <div id="qBoard" style="display:grid;gap:10px"></div>
+  </div>
+
+  <!-- PRACTICE -->
+  <div class="card panel hidden" id="practiceCard">
+    <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+      <span class="chip" id="pqCat"></span>
+      <span style="margin-left:auto;display:flex;gap:8px">
+        <button class="btn btn-ghost btn-sm" id="btnPrevQ">← Prev</button>
+        <button class="btn btn-ghost btn-sm" id="btnNextQ">Next →</button>
+      </span>
+    </div>
+    <h2 style="font-size:21px;margin:14px 0 6px" id="pqText"></h2>
+    <p class="text-muted" style="font-size:13.5px;margin-bottom:16px">💡 <span id="pqTip"></span></p>
+
+    <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:12px">
+      <button class="btn btn-ghost" id="btnSpeak">🔊 Read question</button>
+      <button class="btn btn-primary" id="btnMic">🎤 Answer by voice</button>
+      <span id="recState" class="text-muted" style="font-size:13.5px"></span>
+    </div>
+
+    <textarea id="answerBox" class="input" rows="6" placeholder="Your answer appears here as you speak — or type it, then hit Score."></textarea>
+    <div style="display:flex;align-items:center;gap:12px;margin-top:10px">
+      <span class="text-muted" style="font-size:12.5px" id="wordCount">0 words</span>
+      <button class="btn btn-primary" style="margin-left:auto" id="btnScore">📊 Score my answer</button>
+    </div>
+
+    <!-- RESULT -->
+    <div id="scorePanel" class="hidden" style="margin-top:22px">
+      <div class="result-head">
+        <div class="gauge-wrap">
+          <canvas id="ivGauge" data-height="150" height="150"></canvas>
+          <div class="gval"><b id="ivScore">–</b><small>Answer score</small></div>
+        </div>
+        <div class="cat-bars" id="ivBars"></div>
+      </div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;margin:14px 0" id="ivChips"></div>
+      <div id="ivStar"></div>
+      <ul style="margin:10px 0 0 18px;display:grid;gap:6px" id="ivFeedback"></ul>
+      <details style="margin-top:16px" class="card" id="modelWrap">
+        <summary style="cursor:pointer;padding:12px 16px;font-weight:600">✨ See a model answer <span class="text-muted" style="font-weight:400">(adapt it with YOUR real numbers — never memorize it)</span></summary>
+        <div style="padding:0 16px 14px" class="text-muted" id="ivModel"></div>
+        <div style="padding:0 16px 14px"><button class="btn btn-ghost btn-sm" type="button" onclick="navigator.clipboard&&navigator.clipboard.writeText(document.getElementById('ivModel').textContent).then(()=>TL.toast('Model answer copied — adapt it with YOUR numbers ✨','info',2200))">📋 Copy model answer</button></div>
+      </details>
+    </div>
+  </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script>
+(function () {
+  "use strict";
+  const $ = id => document.getElementById(id);
+  const esc = s => String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  const show = el => el.classList.remove("hidden"), hide = el => el.classList.add("hidden");
+
+  let QUESTIONS = [], SKILLS = [], cur = -1;
+  const PER_Q = {};  // qid -> best score this session
+
+  const params = new URLSearchParams(location.search);
+  const UPLOAD_ID = params.get("u") || "";
+
+  /* ---- fields for the role select ---- */
+  TL.api("/api/interview/fields").then(d => {
+    if (!d.ok) return;
+    for (const f of d.fields) {
+      const o = document.createElement("option");
+      o.value = f; o.textContent = f;
+      $("roleSelect").appendChild(o);
+    }
+  }).catch(() => {});
+
+  /* ---- voice: speech recognition with live transcript + timer ---- */
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  let rec = null, recording = false, recStart = 0, recSecs = 0, timer = null;
+  if (SR) {
+    rec = new SR(); rec.lang = "en-IN"; rec.interimResults = true; rec.continuous = true;
+    rec.onresult = e => {
+      let final = "", interim = "";
+      for (const r of e.results) (r.isFinal ? final += r[0].transcript + " " : interim += r[0].transcript);
+      if (final) $("answerBox").value = ($("answerBox").value + " " + final).replace(/\s+/g, " ").trim();
+      $("recState").textContent = "🔴 " + recSecs + "s — " + (interim ? "“" + interim.slice(-60) + "”" : "listening…");
+      updateWords();
+    };
+    rec.onerror = e => { stopRec(); if (e.error !== "no-speech") TL.toast("Mic: " + e.error, "error"); };
+    rec.onend = () => { if (recording) { try { rec.start(); } catch (e) {} } };
+  } else {
+    $("btnMic").style.opacity = .45;
+    $("btnMic").title = "Voice needs Chrome/Edge — you can still type.";
+  }
+  function startRec() {
+    if (!SR || !rec) { TL.toast("Voice not supported here — type your answer instead.", "info"); return; }
+    recording = true; recStart = Date.now(); recSecs = 0;
+    $("btnMic").textContent = "⏹ Stop & use this answer";
+    $("recState").textContent = "🔴 0s — listening…";
+    timer = setInterval(() => { recSecs = Math.round((Date.now() - recStart) / 1000);
+      $("recState").textContent = "🔴 " + recSecs + "s — listening…"; }, 1000);
+    try { rec.start(); } catch (e) {}
+  }
+  function stopRec() {
+    recording = false; clearInterval(timer);
+    if (rec) try { rec.stop(); } catch (e) {}
+    recSecs = Math.max(recSecs, Math.round((Date.now() - recStart) / 1000));
+    $("btnMic").textContent = "🎤 Answer by voice";
+    $("recState").textContent = "Recorded " + recSecs + "s — pace will be scored from this.";
+  }
+  $("btnMic").addEventListener("click", () => recording ? stopRec() : startRec());
+
+  $("btnSpeak").addEventListener("click", () => {
+    if (!("speechSynthesis" in window) || cur < 0) return;
+    speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(QUESTIONS[cur].question);
+    u.rate = 0.95; speechSynthesis.speak(u);
+  });
+
+  function updateWords() {
+    const n = ($("answerBox").value.match(/\S+/g) || []).length;
+    $("wordCount").textContent = n + " words" + (n >= 60 && n <= 140 ? " — ideal length ✔" : "");
+  }
+  $("answerBox").addEventListener("input", updateWords);
+
+  /* ---- generate questions ---- */
+  async function generate() {
+    const body = UPLOAD_ID && !$("resumeText").value.trim()
+      ? { upload_id: UPLOAD_ID } : { text: $("resumeText").value.trim() };
+    const role = $("roleSelect").value;
+    if (role) body.role = role;
+    $("btnGen").disabled = true; $("btnGen").textContent = "⏳ Building…";
+    try {
+      const d = await TL.api("/api/interview/questions", { method: "POST", body: JSON.stringify(body) });
+      if (!d.ok) { TL.toast(d.error || "Couldn't generate questions.", "error"); return; }
+      QUESTIONS = d.questions; SKILLS = d.skills; cur = -1;
+      $("boardField").textContent = "🎯 " + d.field + " · " + d.count + " questions";
+      $("resumeMeta").textContent = "Detected skills: " + (d.skills.slice(0, 6).join(", ") || "—");
+      renderBoard(); show($("boardCard")); hide($("practiceCard"));
+      $("boardCard").scrollIntoView({ behavior: "smooth", block: "start" });
+    } finally { $("btnGen").disabled = false; $("btnGen").textContent = "✨ Generate my questions"; }
+  }
+  $("btnGen").addEventListener("click", generate);
+
+  const CAT_ICON = { Behavioral: "🧠", Situational: "🎭" };
+  const catIcon = c => CAT_ICON[c] || (c.startsWith("Technical") ? "⚙️" : "📄");
+  function renderBoard() {
+    $("qBoard").innerHTML = QUESTIONS.map((q, i) => {
+      const done = PER_Q[q.id];
+      return `<div class="card qrow" data-i="${i}" style="padding:12px 16px;cursor:pointer;display:flex;gap:12px;align-items:center">
+        <span style="font-size:18px">${catIcon(q.category)}</span>
+        <div style="flex:1"><div style="font-weight:600;font-size:14.5px">${esc(q.question)}</div>
+        <div class="text-muted" style="font-size:12px">${esc(q.category)}</div></div>
+        ${done != null ? `<span class="badge ${done >= 80 ? "quality" : done >= 60 ? "good" : done >= 40 ? "warn" : "risk"}">${done}</span>`
+                       : '<span class="text-muted" style="font-size:12px">practice →</span>'}
+      </div>`;
+    }).join("");
+    document.querySelectorAll(".qrow").forEach(el =>
+      el.addEventListener("click", () => openPractice(+el.dataset.i)));
+    const doneCount = Object.keys(PER_Q).length;
+    const avg = doneCount ? Math.round(Object.values(PER_Q).reduce((a, b) => a + b, 0) / doneCount) : null;
+    $("boardProgress").textContent = doneCount
+      ? `Practiced ${doneCount}/${QUESTIONS.length} · avg ${avg}/100` : "Click any question to practice";
+  }
+
+  function openPractice(i) {
+    if (recording) stopRec();
+    cur = i;
+    const q = QUESTIONS[i];
+    $("pqCat").textContent = catIcon(q.category) + " " + q.category;
+    $("pqText").textContent = q.question;
+    $("pqTip").textContent = q.tip;
+    $("answerBox").value = ""; updateWords(); recSecs = 0;
+    $("recState").textContent = "";
+    $("ivModel").textContent = q.model;
+    hide($("scorePanel")); show($("practiceCard"));
+    $("practiceCard").scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+  $("btnPrevQ").addEventListener("click", () => openPractice((cur - 1 + QUESTIONS.length) % QUESTIONS.length));
+  $("btnNextQ").addEventListener("click", () => openPractice((cur + 1) % QUESTIONS.length));
+
+  /* ---- score ---- */
+  $("btnScore").addEventListener("click", async () => {
+    if (cur < 0) return;
+    if (recording) stopRec();
+    const q = QUESTIONS[cur];
+    $("btnScore").disabled = true; $("btnScore").textContent = "⏳ Scoring…";
+    try {
+      const d = await TL.api("/api/interview/score", { method: "POST", body: JSON.stringify({
+        question: q.question, category: q.category, answer: $("answerBox").value,
+        skills: SKILLS, duration_sec: recSecs > 3 ? recSecs : null }) });
+      if (!d.ok) { TL.toast(d.error || "Couldn't score that.", "error"); return; }
+      renderScore(d);
+      PER_Q[q.id] = Math.max(PER_Q[q.id] || 0, d.score);
+      renderBoard();
+    } finally { $("btnScore").disabled = false; $("btnScore").textContent = "📊 Score my answer"; }
+  });
+
+  function renderScore(d) {
+    show($("scorePanel"));
+    const col = d.score >= 80 ? "#7bf1a8" : d.score >= 60 ? "#22e0ff" : d.score >= 45 ? "#ffc86b" : "#ff6b81";
+    TL.gauge($("ivGauge"), d.score, { color: col });
+    $("ivScore").textContent = d.score;
+    const LABELS = { structure: "Structure", delivery: "Delivery", confidence: "Confidence",
+                     completeness: d.star ? "STAR story" : "Specificity", relevance: "Relevance" };
+    $("ivBars").innerHTML = Object.keys(LABELS).map(k => {
+      const pct = Math.round(d.parts[k] * 100);
+      return `<div class="cat-bar"><div class="row"><span>${LABELS[k]}</span><span>${pct}%</span></div>
+        <div class="bar ${pct < 50 ? "danger" : ""}"><i data-w="${pct}"></i></div></div>`;
+    }).join("");
+    if (TL.animateBars) TL.animateBars($("ivBars"));
+    const chips = [];
+    chips.push(`<span class="badge ${d.color}">${esc(d.band)}</span>`);
+    chips.push(`<span class="chip">${d.words} words</span>`);
+    if (d.pace) chips.push(`<span class="chip">🗣 ${d.pace.wpm} wpm ${d.pace.score === 1 ? "✔" : ""}</span>`);
+    if (d.metrics_found.length) chips.push(`<span class="chip">🔢 ${esc(d.metrics_found.slice(0, 3).join(" · "))}</span>`);
+    $("ivChips").innerHTML = chips.join("");
+    $("ivStar").innerHTML = d.star
+      ? `<div style="display:flex;gap:8px;flex-wrap:wrap;margin:6px 0">` + Object.entries(d.star).map(([k, v]) =>
+          `<span class="chip" style="${v ? "" : "opacity:.45"}">${v ? "✅" : "⬜"} ${k}</span>`).join("") + `</div>`
+      : "";
+    $("ivFeedback").innerHTML = d.feedback.map(f => `<li style="font-size:14px">${esc(f)}</li>`).join("");
+  }
+
+  /* ---- auto mode: came from Resume Studio with upload id ---- */
+  if (UPLOAD_ID) { $("resumeMeta").textContent = "Using your uploaded resume from Resume Studio ✔"; generate(); }
+})();
+</script>
+{% endblock %}

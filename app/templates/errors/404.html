@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block title %}404 — TruthLens AI{% endblock %}
+{% block content %}
+<div class="error-page container">
+  <div>
+    <h1>404</h1>
+    <p class="text-muted">This page slipped out of the lens' field of view.</p>
+    <a class="btn btn-primary mt-3" href="{{ url_for('main.landing') }}">Back to home</a>
+  </div>
+</div>
+{% endblock %}

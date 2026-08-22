@@ -1,0 +1,89 @@
+{% extends "base.html" %}
+{% block title %}Dashboard — TruthLens AI{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div class="container">
+    <span class="eyebrow">Dashboard</span>
+    <h1>Hey {{ current_user.name.split()[0] }}, here's your <span class="text-grad">trajectory</span> 🚀</h1>
+    <p>Every analysis you've run, plotted over time. Watch that line climb.</p>
+  </div>
+</div>
+
+<section class="container" style="padding-bottom:70px">
+  <div class="dash-grid">
+    <div class="card stat-card"><div class="label">Total Analyses</div><div class="value" data-count="{{ total }}">0</div><div class="sub">quality · AI · video</div></div>
+    <div class="card stat-card"><div class="label">Avg Resume Score</div><div class="value">{{ avg_score if avg_score is not none else '—' }}</div><div class="sub">{{ quality_count }} quality checks</div></div>
+    <div class="card stat-card"><div class="label">Best Resume Score</div><div class="value">{{ best_score if best_score is not none else '—' }}</div><div class="sub">85+ is shortlist territory</div></div>
+    <div class="card stat-card"><div class="label">AI / Video Scans</div><div class="value" data-count="{{ ai_count + video_count }}">0</div><div class="sub">{{ ai_count }} text · {{ video_count }} video</div></div>
+    <div class="card stat-card"><div class="label">🎤 Interview Practice</div><div class="value">{{ iv_count }}</div><div class="sub">{% if iv_avg is not none %}avg answer {{ iv_avg }}/100{% else %}no practice yet{% endif %}</div></div>
+  </div>
+
+  <div class="split-2">
+    <div class="card panel">
+      <h2>📈 Score history</h2>
+      {% if total %}
+      <canvas id="historyChart" class="chart" height="280" data-height="280"></canvas>
+      <p class="text-muted mt-2" style="font-size:12.5px">● Cyan = Resume Score · ● Violet = AI-probability of text</p>
+      {% else %}
+      <div style="text-align:center;padding:44px 10px">
+        <div style="font-size:44px">📄</div>
+        <p class="text-muted mt-2">No analyses yet. Upload your first resume to start the chart.</p>
+        <a class="btn btn-primary mt-3" href="{{ url_for('main.resume_studio') }}">Open Resume Studio</a>
+      </div>
+      {% endif %}
+    </div>
+    <div style="display:grid;gap:18px;align-content:start">
+      <div class="card panel hoverable">
+        <h2>⚡ Quick actions</h2>
+        <div style="display:grid;gap:10px">
+          <a class="btn btn-primary btn-sm" style="justify-content:center" href="{{ url_for('main.resume_studio') }}">📄 Analyze a resume</a>
+          <a class="btn btn-ghost btn-sm" style="justify-content:center" href="{{ url_for('main.video_lab') }}">🎬 Scan media</a>
+          <button class="btn btn-ghost btn-sm" style="justify-content:center" onclick="document.getElementById('chat-fab').click()">💬 Ask Lens (voice copilot)</button>
+        </div>
+      </div>
+      <div class="card panel">
+        <h2>🎯 Score guide</h2>
+        <div style="display:grid;gap:10px;font-size:13.5px">
+          <div><b class="pill-good">85 – 100</b> · Shortlist-ready</div>
+          <div><b style="color:var(--cyan)">70 – 84</b> · Strong, minor polish</div>
+          <div><b class="pill-warn">55 – 69</b> · Fix high-severity issues</div>
+          <div><b class="pill-danger">&lt; 55</b> · Run the Fixer first</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  {% if analyses %}
+  <div class="card panel mt-4">
+    <h2>🕘 Recent activity</h2>
+    <table class="table">
+      <thead><tr><th>When</th><th>File</th><th>Type</th><th>Score</th></tr></thead>
+      <tbody>
+        {% for a in analyses %}
+        <tr>
+          <td class="text-muted">{{ a.created_at|dt('%d %b, %I:%M %p') }}</td>
+          <td>{{ a.filename[:42] }}</td>
+          <td><span class="badge {{ a.kind }}">{{ {'quality':'Quality','ai_text':'AI Text','video':'Video','image':'🖼️ Image','interview':'🎤 Interview','jd_match':'🎯 JD Match','cover_letter':'✉️ Cover Letter'}[a.kind] }}</span></td>
+          <td><b>{{ (a.score ~ '')[:5] }}{{ '%' if a.kind in ('ai_text','video','image') else '/100' }}</b></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% endif %}
+</section>
+{% endblock %}
+
+{% block scripts %}
+{% if total %}
+<script>
+window.addEventListener("load", async () => {
+  const data = await TL.api("/api/history");
+  TL.lineChart(document.getElementById("historyChart"), data.labels, [
+    { data: data.quality, color: "#22e0ff", fill: true },
+    { data: data.ai_text, color: "#9d7bff", fill: true },
+  ]);
+});
+</script>
+{% endif %}
+{% endblock %}

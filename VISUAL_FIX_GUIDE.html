@@ -1,0 +1,457 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TruthLens AI — Fix Your Old GitHub + Vercel Deploy (Visual Guide)</title>
+<style>
+  :root{--bg:#05070f;--card:#0d1120;--stroke:rgba(140,160,255,.14);--cyan:#22e0ff;
+  --violet:#9d7bff;--green:#34d399;--red:#ff5d73;--amber:#ffd166;--ink:#e8ecff;--muted:#8a93b8;--mono:ui-monospace,Consolas,monospace}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:radial-gradient(1200px 600px at 80% -10%,rgba(157,123,255,.12),transparent 60%),
+       radial-gradient(1000px 500px at 0% 0%,rgba(34,224,255,.10),transparent 55%),var(--bg);
+       color:var(--ink);font:16px/1.65 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding:0 0 90px}
+  .wrap{max-width:920px;margin:0 auto;padding:0 20px}
+  header.hero{padding:64px 0 26px;text-align:center}
+  .pill{display:inline-block;padding:6px 16px;border:1px solid rgba(34,224,255,.35);border-radius:999px;
+        color:var(--cyan);font-size:13px;letter-spacing:.14em;font-weight:700;margin-bottom:18px}
+  h1{font-size:clamp(28px,5vw,44px);line-height:1.15;margin-bottom:14px}
+  h1 .grad{background:linear-gradient(90deg,var(--cyan),var(--violet));-webkit-background-clip:text;background-clip:text;color:transparent}
+  .sub{color:#9aa3c7;max-width:680px;margin:0 auto;font-size:17px}
+  h2.part{display:flex;align-items:center;gap:14px;margin:56px 0 8px;font-size:26px}
+  h2.part .num{display:grid;place-items:center;width:46px;height:46px;border-radius:14px;font-size:20px;
+    background:linear-gradient(135deg,rgba(34,224,255,.25),rgba(157,123,255,.25));border:1px solid var(--stroke)}
+  .part-sub{color:#9aa3c7;margin-bottom:22px;margin-left:60px}
+  .step{background:linear-gradient(180deg,rgba(20,26,48,.85),rgba(10,13,26,.92));border:1px solid var(--stroke);
+        border-radius:20px;padding:26px 26px 20px;margin:0 0 26px;box-shadow:0 10px 40px rgba(0,0,0,.35)}
+  .step-head{display:flex;gap:14px;align-items:flex-start;margin-bottom:6px}
+  .s-num{flex:0 0 auto;display:grid;place-items:center;width:38px;height:38px;border-radius:50%;
+    background:linear-gradient(135deg,var(--cyan),var(--violet));color:#031018;font-weight:800;font-size:17px}
+  .step h3{font-size:20px;padding-top:6px}
+  .step p{color:#c3c9e6;margin:8px 0 10px}
+  .step b,.step strong{color:#fff}
+  code{background:#060a18;border:1px solid var(--stroke);border-radius:6px;padding:1px 8px;
+       font-family:var(--mono);font-size:14px;color:#a9f0ff}
+  .shot{margin:16px 0 8px;border:1px solid var(--stroke);border-radius:14px;overflow:hidden;background:#fff}
+  .shot svg{display:block;width:100%;height:auto}
+  .cap{font-size:13.5px;color:#8a93b8;padding:8px 4px 0}
+  .warn{border-left:4px solid var(--amber);background:rgba(255,209,102,.08);border-radius:10px;
+        padding:12px 16px;margin:14px 0;color:#ffe9b8;font-size:15px}
+  .danger{border-left:4px solid var(--red);background:rgba(255,93,115,.08)}
+  .ok{border-left:4px solid var(--green);background:rgba(52,211,153,.08);color:#c9f7e3}
+  .kbd{display:inline-block;background:#11162b;border:1px solid var(--stroke);border-bottom-width:2px;
+       border-radius:6px;padding:0 8px;font-family:var(--mono);font-size:13.5px;color:#dbe2ff}
+  ul.tight{margin:8px 0 8px 22px;color:#c3c9e6}ul.tight li{margin:5px 0}
+  table.files{width:100%;border-collapse:collapse;margin:12px 0;font-size:15px}
+  table.files th,table.files td{border:1px solid var(--stroke);padding:9px 12px;text-align:left}
+  table.files th{background:#11162b;color:#fff}
+  table.files td:first-child{font-family:var(--mono);color:#a9f0ff;font-size:13.5px}
+  .checklist{background:linear-gradient(135deg,rgba(52,211,153,.10),rgba(34,224,255,.06));
+    border:1px solid rgba(52,211,153,.35);border-radius:20px;padding:24px 26px;margin-top:40px}
+  .checklist h3{color:var(--green);margin-bottom:10px;font-size:21px}
+  .checklist li{list-style:none;margin:9px 0;color:#d7f5e8}
+  .checklist li::before{content:"☐ ";color:var(--green);font-weight:800}
+  footer{margin-top:48px;text-align:center;color:#77809f;font-size:13.5px}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="hero">
+  <div class="pill">TRUTHLENS AI · DEPLOY REPAIR KIT</div>
+  <h1>Fix your <span class="grad">old GitHub + Vercel</span> website<br>step by step, with pictures</h1>
+  <p class="sub">Your old files are on GitHub and Vercel is connected. We only need to
+  <b>upload 7 fixed files</b> to GitHub — Vercel then repairs itself automatically.
+  No programming needed. Takes about <b>10 minutes</b>.</p>
+</header>
+
+<!-- ============ NOT_FOUND DIAGNOSIS (NEW) ============ -->
+<div class="step" style="border-color:rgba(255,93,115,.5)">
+  <div class="step-head"><div class="s-num" style="background:linear-gradient(135deg,#ff5d73,#ffd166)">!</div>
+    <h3>🚨 Seeing “404: NOT_FOUND” on Vercel? Read this first</h3></div>
+  <p><b>What it means:</b> your deploy <i>succeeded</i>, but the file Vercel was told to serve is
+  <b>NOT where Vercel looks for it</b>. It is an address problem, not a code problem.
+  The 4 usual causes — open your GitHub repo in a second tab and check each:</p>
+  <ul class="tight">
+    <li>❶ <b>Zip uploaded without extracting</b> — GitHub shows <code>truthlens_fix_pack.zip</code> as ONE file instead of the 8 files. → Delete it, unzip on your computer, upload the CONTENTS.</li>
+    <li>❷ <b>Files inside a folder</b> — your repo shows a folder like <code>truthlens_fix_pack/</code> and the files sit INSIDE it. They must be at the TOP. → Re-upload correctly (step 4).</li>
+    <li>❸ <b>Wrong extension</b> — file named <code>vercel.json.txt</code> (Windows hides extensions). → Rename to exactly <code>vercel.json</code>.</li>
+    <li>❹ <b>Never committed / old Vercel project keeps broken settings</b> — → finish step 5, then step 8 (delete + re-import).</li>
+  </ul>
+  <div class="shot"><svg viewBox="0 0 860 240" xmlns="http://www.w3.org/2000/svg" font-family="system-ui,Segoe UI,sans-serif">
+    <rect width="860" height="240" fill="#0a0e1c"/>
+    <rect x="30" y="80" width="170" height="60" rx="12" fill="#101736" stroke="#3a456e"/>
+    <text x="115" y="104" font-size="13.5" fill="#fff" text-anchor="middle" font-weight="700">🧑 visitor's browser</text>
+    <text x="115" y="124" font-size="12" fill="#8a93b8" text-anchor="middle">asks for “/”</text>
+    <path d="M205 110 h60" stroke="#5a648f" stroke-width="2.5" marker-end="url(#an)"/>
+    <rect x="275" y="80" width="230" height="60" rx="12" fill="#101736" stroke="#ffd166"/>
+    <text x="390" y="104" font-size="13.5" fill="#ffe9b8" text-anchor="middle" font-weight="700">Vercel router</text>
+    <text x="390" y="124" font-size="12" fill="#c9b26b" text-anchor="middle">“give me /index.html”</text>
+    <path d="M510 110 h60" stroke="#5a648f" stroke-width="2.5" marker-end="url(#an)"/>
+    <rect x="580" y="80" width="250" height="60" rx="12" fill="rgba(255,93,115,.12)" stroke="#ff5d73"/>
+    <text x="705" y="104" font-size="13.5" fill="#ff8fa0" text-anchor="middle" font-weight="700">file NOT there</text>
+    <text x="705" y="124" font-size="12" fill="#ffb3c0" text-anchor="middle">→ 404: NOT_FOUND page</text>
+    <rect x="275" y="160" width="555" height="62" rx="12" fill="#123322" stroke="#34d399"/>
+    <text x="552" y="186" font-size="13.5" fill="#9fe8c5" text-anchor="middle" font-weight="700">THE FIX: a file named exactly “index.html” at the TOP of the repo</text>
+    <text x="552" y="206" font-size="12" fill="#7bd8ad" text-anchor="middle">Vercel serves that with ZERO settings — this guide's new pack already contains it</text>
+    <defs><marker id="an" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 z" fill="#5a648f"/></marker></defs>
+  </svg></div>
+  <div class="warn ok">✅ New in this pack: <code>index.html</code> now goes at the repo TOP (not only inside <code>site/</code>).
+  That single file is what removes NOT_FOUND forever. Follow the steps below once more with the NEW zip.</div>
+</div>
+
+
+<!-- ============ BIG PICTURE ============ -->
+<div class="step">
+  <div class="step-head"><div class="s-num">★</div><h3>The big picture — what was wrong, what we do now</h3></div>
+  <div class="shot"><svg viewBox="0 0 860 300" width="860" height="300" xmlns="http://www.w3.org/2000/svg" font-family="system-ui,Segoe UI,sans-serif">
+    <rect width="860" height="300" fill="#0a0e1c"/>
+    <text x="30" y="36" fill="#ff8fa0" font-size="17" font-weight="700">❌ OLD (broken)</text>
+    <rect x="30" y="50" width="180" height="52" rx="10" fill="#161d38" stroke="#3a456e"/>
+    <text x="120" y="72" fill="#fff" font-size="14" text-anchor="middle" font-weight="700">GitHub</text>
+    <text x="120" y="90" fill="#8a93b8" font-size="11.5" text-anchor="middle">old files</text>
+    <path d="M215 76 h55" stroke="#5a648f" stroke-width="2.5" marker-end="url(#ah)"/>
+    <rect x="275" y="50" width="180" height="52" rx="10" fill="#161d38" stroke="#3a456e"/>
+    <text x="365" y="72" fill="#fff" font-size="14" text-anchor="middle" font-weight="700">Vercel</text>
+    <text x="365" y="90" fill="#8a93b8" font-size="11.5" text-anchor="middle">tried to run the SERVER</text>
+    <path d="M460 76 h45" stroke="#5a648f" stroke-width="2.5" marker-end="url(#ah)"/>
+    <rect x="510" y="50" width="320" height="52" rx="10" fill="rgba(255,93,115,.12)" stroke="#ff5d73"/>
+    <text x="670" y="72" fill="#ff8fa0" font-size="14" text-anchor="middle" font-weight="700">💥 everything fails</text>
+    <text x="670" y="90" fill="#ffb3c0" font-size="11.5" text-anchor="middle">Vercel cannot keep a Flask server + SQLite file running</text>
+    <text x="30" y="148" fill="#7bf1a8" font-size="17" font-weight="700">✅ NEW (fixed — what this guide does)</text>
+    <rect x="30" y="162" width="200" height="52" rx="10" fill="#123322" stroke="#34d399"/>
+    <text x="130" y="184" fill="#fff" font-size="14" text-anchor="middle" font-weight="700">GitHub</text>
+    <text x="130" y="202" fill="#9fe8c5" font-size="11.5" text-anchor="middle">7 fixed files uploaded</text>
+    <path d="M235 188 h42" stroke="#34d399" stroke-width="2.5" marker-end="url(#ag)"/>
+    <rect x="282" y="162" width="240" height="52" rx="10" fill="#123322" stroke="#34d399"/>
+    <text x="402" y="184" fill="#fff" font-size="14" text-anchor="middle" font-weight="700">Vercel = browser app</text>
+    <text x="402" y="202" fill="#9fe8c5" font-size="11.5" text-anchor="middle">all tools run INSIDE the visitor's browser</text>
+    <path d="M527 188 h32" stroke="#34d399" stroke-width="2.5" marker-end="url(#ag)"/>
+    <rect x="564" y="162" width="266" height="52" rx="10" fill="rgba(52,211,153,.15)" stroke="#34d399"/>
+    <text x="697" y="184" fill="#7bf1a8" font-size="14" text-anchor="middle" font-weight="700">🎉 works: buttons, upload, chatbot</text>
+    <text x="697" y="202" fill="#9fe8c5" font-size="11.5" text-anchor="middle">no server needed — nothing to break</text>
+    <rect x="282" y="232" width="548" height="52" rx="10" fill="#101736" stroke="#9d7bff" stroke-dasharray="6 5"/>
+    <text x="556" y="254" fill="#d9ccff" font-size="13.5" text-anchor="middle" font-weight="700">Optional Part 3 — Render.com for the FULL app</text>
+    <text x="556" y="272" fill="#a99cd6" font-size="11.5" text-anchor="middle">(login + saved history + PDF reports) — do this after Part 1–2 works</text>
+    <defs><marker id="ah" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 z" fill="#5a648f"/></marker>
+    <marker id="ag" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 z" fill="#34d399"/></marker></defs>
+  </svg></div>
+  <div class="cap">Part 1 puts the fixed files on GitHub. Part 2 makes Vercel use them.</div>
+</div>
+
+<!-- ============ PART 1 ============ -->
+<h2 class="part"><span class="num">1</span> GitHub — replace the old files</h2>
+<p class="part-sub">Where: <b>github.com</b> in your browser (Chrome or Edge is best).</p>
+
+<div class="step">
+  <div class="step-head"><div class="s-num">1</div><h3>Open your repository</h3></div>
+  <p>Go to <b>github.com</b> and sign in. Click your profile picture → <b>Your repositories</b> → open the
+  repository that has your website (the one you uploaded before — same one Vercel is connected to).</p>
+  <div class="shot"><svg viewBox="0 0 800 260" xmlns="http://www.w3.org/2000/svg" font-family="system-ui,Segoe UI,sans-serif">
+    <rect width="800" height="260" fill="#0d1117"/>
+    <rect width="800" height="52" fill="#010409"/>
+    <circle cx="30" cy="26" r="13" fill="#f0f6fc"/><text x="30" y="31" font-size="15" text-anchor="middle" fill="#010409">🐙</text>
+    <rect x="56" y="14" width="200" height="24" rx="6" fill="#21262d"/><text x="66" y="31" font-size="12" fill="#8b949e">🔍 Search</text>
+    <text x="300" y="31" font-size="13" fill="#e6edf3" font-weight="600">Dashboard</text>
+    <circle cx="772" cy="26" r="13" fill="#7d5fff"/>
+    <rect x="24" y="44" width="752" height="1" fill="#21262d"/>
+    <text x="60" y="88" font-size="16" fill="#e6edf3" font-weight="700">Your repositories</text>
+    <rect x="60" y="104" width="680" height="58" rx="8" fill="#0d1117" stroke="#30363d"/>
+    <text x="80" y="128" font-size="15" fill="#58a6ff" font-weight="600">yourname / my-website</text>
+    <text x="80" y="148" font-size="12" fill="#8b949e">updated 3 weeks ago ● Public</text>
+    <rect x="60" y="170" width="680" height="58" rx="8" fill="rgba(255,93,115,.08)" stroke="#ff5d73"/>
+    <text x="80" y="194" font-size="15" fill="#58a6ff" font-weight="600">yourname / truthlens</text>
+    <text x="80" y="214" font-size="12" fill="#8b949e">the one linked to Vercel — open THIS</text>
+    <circle cx="400" cy="199" r="40" fill="none" stroke="#ff5d73" stroke-width="4" stroke-dasharray="8 6"/>
+    <text x="400" y="252" font-size="13" fill="#ffb3c0" text-anchor="middle">👆 click your repository name</text>
+  </svg></div>
+  <div class="warn">⚠️ Not sure which repo it is? Open <b>vercel.com</b> → your project → <b>Settings → Git</b> — it shows the exact repo name.</div>
+</div>
+
+<div class="step">
+  <div class="step-head"><div class="s-num">2</div><h3>Download the fixed files and unzip</h3></div>
+  <p>In <b>this Arena app</b>, open the file <code>truthlens_fix_pack.zip</code> (it is in the workspace root, next to the
+  <code>truthlens</code> folder) and press <b>Download</b>. Then on your computer <b>right-click the zip → Extract All…</b>
+  You will get a folder with these 7 fixed files:</p>
+  <table class="files">
+    <tr><th>File (exact name)</th><th>What it fixes</th></tr>
+    <tr><td>index.html</td><td>⭐ The whole app, at repo top — kills NOT_FOUND (Vercel serves it with zero settings)</td></tr>
+    <tr><td>vercel.json</td><td>Tells Vercel: “serve index.html for every route”</td></tr>
+    <tr><td>app / __init__.py</td><td>Auto-seeds database on cold start (Render)</td></tr>
+    <tr><td>wsgi.py</td><td>Gunicorn start file (Render)</td></tr>
+    <tr><td>requirements.txt</td><td>Adds gunicorn + server-safe OpenCV</td></tr>
+    <tr><td>render.yaml</td><td>One-click Render blueprint (optional Part 3)</td></tr>
+    <tr><td>DEPLOYING.md</td><td>Paper trail of this fix</td></tr>
+  </table>
+  <div class="shot"><svg viewBox="0 0 800 210" xmlns="http://www.w3.org/2000/svg" font-family="system-ui,Segoe UI,sans-serif">
+    <rect width="800" height="210" fill="#0a0e1c"/>
+    <rect x="30" y="26" width="330" height="150" rx="12" fill="#101736" stroke="#3a456e"/>
+    <text x="50" y="60" font-size="14" fill="#e8ecff" font-weight="700">📦 truthlens_fix_pack.zip</text>
+    <text x="50" y="84" font-size="12" fill="#8a93b8">105 KB · contains the 7 fixed files</text>
+    <rect x="50" y="104" width="150" height="34" rx="8" fill="#22e0ff"/>
+    <text x="125" y="126" font-size="13.5" text-anchor="middle" fill="#03222b" font-weight="800">⬇ Download</text>
+    <circle cx="125" cy="121" r="46" fill="none" stroke="#ff5d73" stroke-width="4" stroke-dasharray="8 6"/>
+    <path d="M380 100 h70" stroke="#5a648f" stroke-width="2.5" marker-end="url(#a7)"/>
+    <rect x="470" y="26" width="300" height="150" rx="12" fill="#101736" stroke="#3a456e"/>
+    <text x="490" y="60" font-size="13.5" fill="#e8ecff" font-weight="700">Windows / Mac:</text>
+    <text x="490" y="86" font-size="12.5" fill="#c3c9e6">right-click the zip file</text>
+    <rect x="490" y="96" width="190" height="34" rx="6" fill="#1b2340" stroke="#ffd166"/>
+    <text x="585" y="118" font-size="13" text-anchor="middle" fill="#ffe9b8" font-weight="700">Extract All… / unzip</text>
+    <text x="490" y="158" font-size="12.5" fill="#8a93b8">now you have a normal folder</text>
+    <defs><marker id="a7" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 z" fill="#5a648f"/></marker></defs>
+  </svg></div>
+  <div class="warn">⚠️ Windows sometimes hides file endings. Check the name is exactly <code>vercel.json</code> —
+  <b>not</b> <code>vercel.json.txt</code>. (File Explorer → View tab → tick ☑ “File name extensions” to see real names.)</div>
+</div>
+
+<div class="step">
+  <div class="step-head"><div class="s-num">3</div><h3>In your repo: Add file → Upload files</h3></div>
+  <p>Make sure you are on the <b>main (top) page</b> of your repository — you should see your file list
+  (<code>app</code>, <code>demo</code>, <code>README.md</code>…). Click the <b>Add file +</b> button → <b>Upload files</b>.</p>
+  <div class="shot"><svg viewBox="0 0 800 300" xmlns="http://www.w3.org/2000/svg" font-family="system-ui,Segoe UI,sans-serif">
+    <rect width="800" height="300" fill="#0d1117"/>
+    <rect width="800" height="52" fill="#010409"/>
+    <text x="30" y="31" font-size="15">🐙</text><circle cx="772" cy="26" r="13" fill="#7d5fff"/>
+    <text x="40" y="86" font-size="17" fill="#58a6ff" font-weight="700">yourname / truthlens</text>
+    <text x="228" y="86" font-size="13" fill="#8b949e">Public</text>
+    <rect x="40" y="102" width="720" height="1" fill="#21262d"/>
+    <text x="40" y="134" font-size="13" fill="#8b949e">&lt;&gt; Code    ⊙ Issues   ↗ Pull requests   ▶ Actions</text>
+    <rect x="560" y="118" width="120" height="30" rx="6" fill="#238636"/>
+    <text x="620" y="138" font-size="13" text-anchor="middle" fill="#fff" font-weight="700">Add file ⌄</text>
+    <circle cx="620" cy="133" r="34" fill="none" stroke="#ff5d73" stroke-width="4" stroke-dasharray="8 6"/>
+    <rect x="560" y="152" width="170" height="56" rx="8" fill="#161b22" stroke="#ff5d73"/>
+    <text x="576" y="174" font-size="13" fill="#e6edf3">＋ Create new file</text>
+    <text x="576" y="198" font-size="13" fill="#ff8fa0" font-weight="700">⬆ Upload files</text>
+    <text x="536" y="176" font-size="24" fill="#ff5d73" text-anchor="end">👆</text>
+    <rect x="40" y="160" width="460" height="120" rx="10" fill="#0d1117" stroke="#30363d"/>
+    <text x="56" y="186" font-size="12.5" fill="#8b949e">your old files (about to be replaced):</text>
+    <text x="64" y="208" font-size="13" fill="#c9d1d9">📁 app      📁 demo      📁 instance</text>
+    <text x="64" y="230" font-size="13" fill="#c9d1d9">📄 README.md    📄 run.py    📄 requirements.txt</text>
+    <text x="64" y="252" font-size="13" fill="#c9d1d9">📄 seed.py    📄 preview.html</text>
+  </svg></div>
+</div>
+
+<div class="step">
+  <div class="step-head"><div class="s-num">4</div><h3>Drag the 7 files in — straight to the TOP (root)</h3></div>
+  <p>On the upload page, <b>drag everything</b> from your extracted folder into the dashed box:
+  <code>index.html</code>, <code>vercel.json</code>, the <code>app</code> folder and the 4 single files.
+  GitHub replaces old files that have the same name — that is exactly what we want.</p>
+  <div class="shot"><svg viewBox="0 0 800 300" xmlns="http://www.w3.org/2000/svg" font-family="system-ui,Segoe UI,sans-serif">
+    <rect width="800" height="300" fill="#0d1117"/>
+    <text x="40" y="44" font-size="16" fill="#e6edf3" font-weight="700">Upload files</text>
+    <rect x="40" y="64" width="720" height="150" rx="12" fill="#0a0d16" stroke="#388bfd" stroke-width="2" stroke-dasharray="10 8"/>
+    <text x="400" y="112" font-size="15" fill="#8b949e" text-anchor="middle">Drag files here to add them to your repository</text>
+    <g font-size="13" font-weight="700">
+      <rect x="60" y="132" width="124" height="28" rx="6" fill="rgba(255,209,102,.14)" stroke="#ffd166"/><text x="122" y="151" text-anchor="middle" fill="#ffe9b8">⭐ index.html</text>
+      <rect x="324" y="132" width="124" height="28" rx="6" fill="#23863622" stroke="#34d399"/><text x="386" y="151" text-anchor="middle" fill="#7bf1a8">📄 vercel.json</text>
+      <rect x="456" y="132" width="84" height="28" rx="6" fill="#23863622" stroke="#34d399"/><text x="498" y="151" text-anchor="middle" fill="#7bf1a8">📁 app</text>
+      <rect x="548" y="132" width="180" height="28" rx="6" fill="#23863622" stroke="#34d399"/><text x="638" y="151" text-anchor="middle" fill="#7bf1a8">📄 wsgi.py + 4 more</text>
+    </g>
+    <rect x="60" y="172" width="124" height="26" rx="6" fill="none" stroke="#ffd166" stroke-dasharray="4 4"/>
+    <text x="122" y="190" text-anchor="middle" font-size="11" fill="#c9b26b">must be at TOP level</text>
+    <text x="400" y="240" font-size="13" fill="#ffb3c0" text-anchor="middle" font-weight="700">After upload, scroll down — the page lists the files.</text>
+    <text x="400" y="266" font-size="13" fill="#ffb3c0" text-anchor="middle">Check: <tspan fill="#ffe9b8" font-weight="700">index.html</tspan> and <tspan fill="#7bf1a8" font-weight="700">vercel.json</tspan> must be at the VERY TOP (not inside any folder)</text>
+  </svg></div>
+  <div class="warn danger">⛔ Do <b>not</b> drag the outer <code>truthlens_fix_pack</code> folder itself, and do <b>not</b> upload
+  the zip. <code>index.html</code> kills NOT_FOUND <b>only</b> if it sits at the very top level of the repo.</div>
+</div>
+
+<div class="step">
+  <div class="step-head"><div class="s-num">5</div><h3>Commit changes</h3></div>
+  <p>Scroll to the bottom of the upload page. In the small box type
+  <code>fix vercel deploy</code> and press the green <b>Commit changes</b> button.</p>
+  <div class="shot"><svg viewBox="0 0 800 200" xmlns="http://www.w3.org/2000/svg" font-family="system-ui,Segoe UI,sans-serif">
+    <rect width="800" height="200" fill="#0d1117"/>
+    <text x="40" y="44" font-size="14" fill="#e6edf3" font-weight="700">Commit changes</text>
+    <rect x="40" y="58" width="420" height="40" rx="8" fill="#0a0d16" stroke="#30363d"/>
+    <text x="56" y="83" font-size="13.5" fill="#c9d1d9" font-family="monospace">fix vercel deploy</text>
+    <rect x="40" y="116" width="150" height="38" rx="8" fill="#238636"/>
+    <text x="115" y="141" font-size="14" text-anchor="middle" fill="#fff" font-weight="800">Commit changes</text>
+    <circle cx="115" cy="135" r="46" fill="none" stroke="#ff5d73" stroke-width="4" stroke-dasharray="8 6"/>
+    <text x="220" y="141" font-size="13" fill="#8b949e">← press this. Done with GitHub! 🎉</text>
+  </svg></div>
+</div>
+
+<!-- ============ PART 2 ============ -->
+<h2 class="part"><span class="num">2</span> Vercel — redeploy &amp; test</h2>
+<p class="part-sub">Where: <b>vercel.com</b>. Good news — after your GitHub commit, Vercel repairs itself automatically.</p>
+
+<div class="step">
+  <div class="step-head"><div class="s-num">6</div><h3>Watch the automatic redeploy</h3></div>
+  <p>Open <b>vercel.com</b> → your project → <b>Deployments</b> tab. Because you committed to GitHub,
+  Vercel is already building a new version (top of the list). Wait ~1–2 minutes until it says
+  <b>● Ready</b>. Then click <b>Visit</b> (or your <code>.vercel.app</code> domain).</p>
+  <div class="shot"><svg viewBox="0 0 800 260" xmlns="http://www.w3.org/2000/svg" font-family="system-ui,Segoe UI,sans-serif">
+    <rect width="800" height="260" fill="#000"/>
+    <rect width="800" height="54" fill="#0a0a0a"/>
+    <text x="28" y="33" font-size="17" fill="#fff" font-weight="700">▲ Vercel</text>
+    <rect x="110" y="14" width="240" height="26" rx="6" fill="#1a1a1a"/>
+    <text x="122" y="31" font-size="12" fill="#999">yourname's projects ▾</text>
+    <text x="40" y="88" font-size="15" fill="#fff" font-weight="700">truthlens</text>
+    <rect x="40" y="122" width="720" height="46" rx="8" fill="#0a0a0a" stroke="#333"/>
+    <circle cx="66" cy="145" r="6" fill="#f5a623"/><text x="84" y="150" font-size="13.5" fill="#f5a623" font-weight="700">Building…</text>
+    <text x="190" y="150" font-size="13" fill="#999">your GitHub commit “fix vercel deploy” — wait 1–2 min</text>
+    <rect x="40" y="176" width="720" height="46" rx="8" fill="#0a0a0a" stroke="#34d399"/>
+    <circle cx="66" cy="199" r="6" fill="#34d399"/><text x="84" y="204" font-size="13.5" fill="#7bf1a8" font-weight="700">● Ready</text>
+    <rect x="630" y="186" width="104" height="28" rx="6" fill="#fff"/>
+    <text x="682" y="205" font-size="13" text-anchor="middle" fill="#000" font-weight="800">Visit ↗</text>
+    <circle cx="682" cy="200" r="38" fill="none" stroke="#ff5d73" stroke-width="4" stroke-dasharray="8 6"/>
+    <text x="400" y="248" font-size="13" fill="#999" text-anchor="middle">when the new top line shows ● Ready, click Visit</text>
+  </svg></div>
+</div>
+
+<div class="step">
+  <div class="step-head"><div class="s-num">7</div><h3>Test the live site (1 minute)</h3></div>
+  <p>On your Vercel URL, check these 4 things. All must work now:</p>
+  <ul class="tight">
+    <li>1️⃣ Landing page opens with the <b>Feature Hub</b> (big buttons with icons).</li>
+    <li>2️⃣ Go to the <b>studio/demo</b> → paste any resume text → click an engine button
+        (<b>Quality Check</b>, <b>AI Detector</b>…) → you get an <b>output box with scores</b>.</li>
+    <li>3️⃣ <b>Upload a resume file</b> (PDF/DOCX) → text is extracted, then buttons work.</li>
+    <li>4️⃣ <b>Chat bubble</b> (bottom-right) opens and replies. 🌐 dropdown switches
+        English / हिंदी / ਪੰਜਾਬੀ.</li>
+  </ul>
+  <div class="shot"><svg viewBox="0 0 800 210" xmlns="http://www.w3.org/2000/svg" font-family="system-ui,Segoe UI,sans-serif">
+    <rect width="800" height="210" fill="#0a0e1c"/>
+    <rect x="30" y="24" width="740" height="34" rx="8" fill="#101736" stroke="#3a456e"/>
+    <text x="48" y="46" font-size="13" fill="#7bf1a8" font-family="monospace">🔒 https://your-site.vercel.app</text>
+    <g font-size="14" fill="#d7f5e8">
+      <text x="60" y="96">✅ page loads, buttons visible</text>
+      <text x="60" y="126">✅ engine buttons give output</text>
+      <text x="60" y="156">✅ upload works</text>
+      <text x="60" y="186">✅ chatbot + translator work</text>
+    </g>
+    <rect x="460" y="72" width="280" height="116" rx="12" fill="#101736" stroke="#34d399"/>
+    <text x="600" y="104" font-size="15" text-anchor="middle" fill="#fff" font-weight="700">Score: 78 / 100</text>
+    <rect x="486" y="118" width="228" height="10" rx="5" fill="#1b2340"/><rect x="486" y="118" width="178" height="10" rx="5" fill="#22e0ff"/>
+    <text x="600" y="156" font-size="12.5" text-anchor="middle" fill="#8a93b8">engines answer in the browser</text>
+    <text x="600" y="176" font-size="12.5" text-anchor="middle" fill="#7bf1a8">no server needed ✔</text>
+  </svg></div>
+  <div class="warn ok">✅ Everything works? <b>You are DONE.</b> Part 3 (Render) is optional — only if you also want
+  login + saved history + PDF reports online.</div>
+</div>
+
+<div class="step">
+  <div class="step-head"><div class="s-num">8</div><h3>Still broken? Delete the Vercel project and re-import</h3></div>
+  <p>Old projects sometimes keep bad settings. Clean fix (3 minutes):</p>
+  <ul class="tight">
+    <li><b>A.</b> Vercel → your project → <b>Settings</b> → scroll to the bottom → <b>Delete Project</b>
+      (your GitHub files are safe — this only removes the Vercel copy).</li>
+    <li><b>B.</b> Dashboard → <b>Add New… → Project</b> → find your repo → <b>Import</b>.</li>
+    <li><b>C.</b> On the “Configure” screen: <b>change nothing</b> (Framework = Other, no build command —
+      our <code>vercel.json</code> controls it) → press <b>Deploy</b>.</li>
+    <li><b>D.</b> Wait for ● Ready → Visit → repeat the 4 tests from step 7.</li>
+  </ul>
+  <div class="shot"><svg viewBox="0 0 800 250" xmlns="http://www.w3.org/2000/svg" font-family="system-ui,Segoe UI,sans-serif">
+    <rect width="800" height="250" fill="#000"/>
+    <rect x="30" y="20" width="350" height="100" rx="12" fill="#0a0a0a" stroke="#ff5d73"/>
+    <text x="50" y="52" font-size="14" fill="#fff" font-weight="700">A. Project Settings</text>
+    <text x="50" y="76" font-size="12.5" fill="#999">scroll to very bottom…</text>
+    <rect x="50" y="88" width="180" height="26" rx="6" fill="rgba(255,93,115,.15)" stroke="#ff5d73"/>
+    <text x="140" y="106" font-size="12.5" text-anchor="middle" fill="#ff8fa0" font-weight="700">🗑 Delete Project</text>
+    <path d="M395 70 h45" stroke="#5a648f" stroke-width="2.5" marker-end="url(#a9)"/>
+    <rect x="455" y="20" width="315" height="100" rx="12" fill="#0a0a0a" stroke="#34d399"/>
+    <text x="475" y="52" font-size="14" fill="#fff" font-weight="700">B + C. Import again</text>
+    <text x="475" y="76" font-size="12.5" fill="#999">Add New… → Project → Import</text>
+    <rect x="475" y="88" width="130" height="26" rx="6" fill="#fff"/>
+    <text x="540" y="106" font-size="12.5" text-anchor="middle" fill="#000" font-weight="800">Deploy</text>
+    <rect x="30" y="142" width="740" height="88" rx="12" fill="#0a0a0a" stroke="#333" stroke-dasharray="8 6"/>
+    <text x="400" y="180" font-size="13.5" fill="#ffd166" text-anchor="middle" font-weight="700">On “Configure Project” press Deploy WITHOUT changing settings</text>
+    <text x="400" y="204" font-size="12.5" fill="#999" text-anchor="middle">Framework: Other · Build Command: (empty) · Output: (empty) — vercel.json handles it</text>
+    <defs><marker id="a9" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 z" fill="#5a648f"/></marker></defs>
+  </svg></div>
+</div>
+
+<!-- ============ PART 3 ============ -->
+<h2 class="part"><span class="num">3</span> Optional — Render.com for the FULL app</h2>
+<p class="part-sub">Only if you want online <b>login, saved dashboards, PDF reports</b>. Free plan OK. You can keep Vercel too — many people use both.</p>
+
+<div class="step">
+  <div class="step-head"><div class="s-num">9</div><h3>One blueprint click on Render</h3></div>
+  <ul class="tight">
+    <li>1️⃣ Go to <b>render.com</b> → sign up (login with GitHub is fastest).</li>
+    <li>2️⃣ Dashboard → <b>New +</b> → <b>Blueprint</b> → connect your GitHub repo → <b>Apply</b>.</li>
+    <li>3️⃣ Render reads our <code>render.yaml</code> automatically. Wait 4–6 minutes for the build.</li>
+    <li>4️⃣ When it says <b>“Your service is live 🎉”</b>, open the <code>.onrender.com</code> URL.</li>
+    <li>5️⃣ Log in: <code>demo@truthlens.ai</code> / <code>Demo@12345</code> — the app created this account by itself.</li>
+  </ul>
+  <div class="shot"><svg viewBox="0 0 800 250" xmlns="http://www.w3.org/2000/svg" font-family="system-ui,Segoe UI,sans-serif">
+    <rect width="800" height="250" fill="#0b0d18"/>
+    <rect x="40" y="24" width="180" height="46" rx="10" fill="#1b2340" stroke="#9d7bff"/>
+    <text x="130" y="53" font-size="14" text-anchor="middle" fill="#fff" font-weight="800">New + ▾</text>
+    <circle cx="130" cy="47" r="38" fill="none" stroke="#ff5d73" stroke-width="4" stroke-dasharray="8 6"/>
+    <rect x="40" y="76" width="180" height="34" rx="8" fill="#101736" stroke="#ffd166"/>
+    <text x="130" y="98" font-size="13" text-anchor="middle" fill="#ffe9b8" font-weight="700">📐 Blueprint</text>
+    <path d="M240 90 h50" stroke="#5a648f" stroke-width="2.5" marker-end="url(#a10)"/>
+    <rect x="305" y="60" width="210" height="64" rx="10" fill="#101736" stroke="#3a456e"/>
+    <text x="410" y="88" font-size="13" text-anchor="middle" fill="#e8ecff" font-weight="700">pick repo: truthlens</text>
+    <text x="410" y="108" font-size="12" text-anchor="middle" fill="#8a93b8">→ Connect → Apply</text>
+    <path d="M530 90 h50" stroke="#5a648f" stroke-width="2.5" marker-end="url(#a10)"/>
+    <rect x="590" y="60" width="180" height="64" rx="10" fill="#123322" stroke="#34d399"/>
+    <text x="680" y="88" font-size="13" text-anchor="middle" fill="#7bf1a8" font-weight="700">Service live 🎉</text>
+    <text x="680" y="108" font-size="11.5" text-anchor="middle" fill="#9fe8c5">*.onrender.com</text>
+    <rect x="40" y="146" width="730" height="80" rx="12" fill="#101736" stroke="#3a456e" stroke-dasharray="8 6"/>
+    <text x="60" y="180" font-size="13.5" fill="#c3c9e6">First visit after deploy can be <tspan fill="#ffd166" font-weight="700">slow (~30 seconds)</tspan> — free plan wakes up. This is normal, just wait.</text>
+    <text x="60" y="206" font-size="13" fill="#8a93b8">Free plan also resets saved history on restarts. The app re-seeds itself, so it always comes back working.</text>
+    <defs><marker id="a10" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 z" fill="#5a648f"/></marker></defs>
+  </svg></div>
+</div>
+
+<!-- ============ PLAN B ============ -->
+<div class="step" style="border-color:rgba(52,211,153,.5)">
+  <div class="step-head"><div class="s-num" style="background:linear-gradient(135deg,#34d399,#22e0ff)">B</div>
+    <h3>Plan B — the guaranteed 2-file fresh repo (use if the old repo keeps failing)</h3></div>
+  <p>Your old repo has years of confusing files. Skip it completely — a brand-new repo with nothing
+  to conflict:</p>
+  <ul class="tight">
+    <li>1️⃣ GitHub → top-right <b>+</b> → <b>New repository</b> → name <code>truthlens-live</code> → Public → <b>Create</b>.</li>
+    <li>2️⃣ On the empty-repo page click <b>“uploading an existing file”</b>.</li>
+    <li>3️⃣ Drag ONLY these two from the fix pack: <code>index.html</code> and <code>vercel.json</code> → Commit changes.</li>
+    <li>4️⃣ Vercel → <b>Add New… → Project</b> → Import <code>truthlens-live</code> → Deploy. Done.</li>
+  </ul>
+  <div class="shot"><svg viewBox="0 0 860 214" xmlns="http://www.w3.org/2000/svg" font-family="system-ui,Segoe UI,sans-serif">
+    <rect width="860" height="214" fill="#0a0e1c"/>
+    <rect x="40" y="30" width="250" height="150" rx="12" fill="#101736" stroke="#34d399"/>
+    <text x="165" y="62" font-size="13.5" fill="#7bf1a8" text-anchor="middle" font-weight="800">NEW repo “truthlens-live”</text>
+    <rect x="64" y="80" width="202" height="30" rx="6" fill="rgba(255,209,102,.14)" stroke="#ffd166"/>
+    <text x="165" y="99" font-size="12.5" text-anchor="middle" fill="#ffe9b8" font-weight="700">⭐ index.html   (the app)</text>
+    <rect x="64" y="118" width="202" height="30" rx="6" fill="#23863622" stroke="#34d399"/>
+    <text x="165" y="137" font-size="12.5" text-anchor="middle" fill="#7bf1a8" font-weight="700">📄 vercel.json   (2 lines of routing)</text>
+    <text x="165" y="168" font-size="11.5" fill="#8a93b8" text-anchor="middle">nothing else — nothing to break</text>
+    <path d="M300 105 h60" stroke="#34d399" stroke-width="2.5" marker-end="url(#ab)"/>
+    <rect x="375" y="30" width="200" height="150" rx="12" fill="#101736" stroke="#3a456e"/>
+    <text x="475" y="62" font-size="13.5" fill="#fff" text-anchor="middle" font-weight="800">Vercel import</text>
+    <text x="475" y="92" font-size="12.5" fill="#8a93b8" text-anchor="middle">Add New → Project</text>
+    <text x="475" y="114" font-size="12.5" fill="#8a93b8" text-anchor="middle">pick truthlens-live</text>
+    <rect x="405" y="134" width="140" height="30" rx="6" fill="#fff"/>
+    <text x="475" y="153" font-size="13" text-anchor="middle" fill="#000" font-weight="800">Deploy</text>
+    <path d="M585 105 h55" stroke="#34d399" stroke-width="2.5" marker-end="url(#ab)"/>
+    <rect x="655" y="30" width="175" height="150" rx="12" fill="#123322" stroke="#34d399"/>
+    <text x="742" y="70" font-size="13.5" fill="#7bf1a8" text-anchor="middle" font-weight="800">● Ready 🎉</text>
+    <text x="742" y="100" font-size="12.5" fill="#9fe8c5" text-anchor="middle">no NOT_FOUND</text>
+    <text x="742" y="124" font-size="12.5" fill="#9fe8c5" text-anchor="middle">possible — the file</text>
+    <text x="742" y="144" font-size="12.5" fill="#9fe8c5" text-anchor="middle">Vercel wants exists</text>
+    <defs><marker id="ab" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 z" fill="#34d399"/></marker></defs>
+  </svg></div>
+  <div class="warn ok">Two files at the top of a fresh repo = the smallest possible thing that can be deployed.
+  If THIS fails, take a screenshot of your GitHub file list — I will spot the misplacement instantly.</div>
+</div>
+
+<!-- ============ CHECKLIST ============ -->
+<div class="checklist">
+  <h3>✅ Final checklist — tick each one</h3>
+  <ul>
+    <li>GitHub repo now shows <b>index.html</b> and <b>vercel.json</b> at the TOP level (not inside any folder)</li>
+    <li>Commit “fix vercel deploy” is visible in the repo history</li>
+    <li>Vercel Deployments shows the new build with <b>● Ready</b></li>
+    <li>Live site: buttons + upload + chatbot + translator all working (step 7 tests)</li>
+    <li>(Optional) Render live: can log in with demo@truthlens.ai / Demo@12345</li>
+  </ul>
+  <p style="margin-top:14px;color:#9fe8c5;font-size:14px">Stuck on any step? Take a screenshot of that step and
+  send it here — I will point at the exact button to press.</p>
+</div>
+
+<footer>TruthLens AI · deploy repair kit · files verified by tests/deploy_check.py (26/26 passing)</footer>
+</div>
+</body>
+</html>

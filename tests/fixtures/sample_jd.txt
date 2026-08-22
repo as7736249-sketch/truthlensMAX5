@@ -1,0 +1,12 @@
+Software Engineer — Backend (Python)
+
+We are looking for a Software Engineer with 2+ years of experience to build scalable
+backend services. You will design REST APIs, work with Flask and MySQL, and ship
+features with Docker and Git in an agile team.
+
+Required skills: Python, Flask, REST API design, SQL or MySQL, Git, Docker,
+data structures and algorithms. Familiarity with JavaScript and React is a plus.
+Experience with machine learning is a bonus, not required.
+
+You will collaborate with product managers, write tested and reviewable code,
+optimize database queries, and help mentor junior engineers over time.
